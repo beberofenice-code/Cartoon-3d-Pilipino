@@ -108,6 +108,11 @@ Tool: ORB features + a similarity fit per frame pair (pan in px/frame at 540 wid
 At 1080 wide, double the px values: creep the same in %, glides 8-36 px/f (slow) or 60-70 px/f (fast trucks),
 whips 80-130 px/f.
 
+- Implemented in `templates/ninong/camera_ph.ts`: `camPlan` plus the `frame` helpers, with `checkCam` for checking.
+  Test clip: `references/ninong/ours/camera_test.mp4`. Measured with camera_motion.py it shows no cuts, 34 % still
+  frames, median pan 0.20 px/f, p90 13, max 60, zoom p10/p90 -2.0/+1.5 %/f, roll p90 0.23 °/f. All of these are
+  inside the cam1-cam8 ranges (still 10-39 %, p90 pan 3-61, max 9-66, zoom p90 0.08-2.9, roll p90 0.12-1.06).
+
 ## 5b. Character movement (frame-by-frame on mov_v1, mov_v2, sup_v1, main_v1)
 - **The characters turn.** They have front, 3/4 and profile views, and head turns happen over ~4 frames, with the
   hair, stubble dots and face moving across the head. Bodies show 3D cylinder shading with a soft specular sheen on

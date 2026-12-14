@@ -134,7 +134,14 @@ Measured from `references/ninong/` (details in `references/NINONG_STYLE_BIBLE.md
 - **World ink and texture:**
   - Thinner ink than the cards (~2 px at 540 wide, #2a2420), on silhouettes and big creases only.
   - Painted grunge on the textures: water stains, tile patterns, hollow-block seams.
-- **Camera** (measured with feature tracking, NINONG_STYLE_BIBLE.md 5; px at 1080 wide):
+- **Camera: use `templates/ninong/camera_ph.ts`.** Write each shot as `camPlan(startFraming, [segments])`:
+  - `{ hold: n }` creeps in by itself (0.1 %/f). `{ glide: framing }` is a constant-speed move with 4 f in and 3 f out ramps; the duration comes from the size of the move.
+  - `{ whip: framing }` moves at 52 px/f, with a small roll that leans into the move. `{ snap: 35 }` is a snap zoom on the punch word. `{ follow: fn, dur }` tracks a walk. `{ fade: framing }` changes place with a 12 f crossfade.
+  - Framings come from `frame.mcu / ms / two / wide / mark / insert / walkWith / through`, using actor marks and heights.
+  - Each frame, `plan.at(f)` returns `{ cam, from?, k? }`. While a fade runs, render `from` and `cam` and mix them with weight `k`. Cam has the same shape as the bridge's (pos, look, fov, roll), so it can stand in for `camAt`.
+  - **Run `checkCam(plan)` and fix every warning** (hard jumps, dead-still frames, 66 f without a move, glide too fast or zooming too hard, a weak whip or snap). A big push or pull, such as from an MCU back to a two-shot, should be two glides with a short hold between them.
+  - Verify a render with `python scripts/camera_motion.py out.mp4`. The test clip `references/ninong/ours/camera_test.mp4` measures inside the reference ranges: no cuts, 34 % still frames, median pan 0.20, p90 13, max 60 px/f, zoom p10 -2.0 / p90 +1.5 %/f, roll p90 0.23 °/f.
+- **Camera values** (measured with feature tracking, NINONG_STYLE_BIBLE.md 5; px at 1080 wide):
   - **No hard cuts.** Everything is continuous camera travel; place changes are 10-15 f crossfades or a fast truck past a foreground.
   - Holds always creep in at 0.05-0.25 %/f.
   - Moves are constant-speed glides with short ramps (in 3-6 f, out 2-4 f), lasting 10-30 f at 8-36 px/f (slow) or 60-70 px/f (fast trucks), usually a pan combined with a dolly (+1-2.7 %/f or -1.5 to -2.5 %/f).

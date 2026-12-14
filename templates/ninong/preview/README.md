@@ -28,3 +28,16 @@ node world_shoot.js "sari@loc=sari_sari&cam=wide" "fiesta@loc=piyesta_kalye&cam=
 Params: `loc` (any LocId), `cam` (`wide` | `ms` | `mcu`), `light` (`noon` | `afternoon` | `golden` | `interior` | `night`),
 `occ` (`Pasko` | `Piyesta` | `Undas` | `Graduation` | none), `seed`, `ink=0` (ink off), `dbg=1` (ink mask), `w`/`h`.
 If esbuild cannot resolve `three` from `../../bridge/ink.ts`, copy the .ts files into a `src/` folder next to the harness.
+
+# Camera test clip
+
+`camera_preview.ts` runs a 13 s plan in the sari-sari store: a wide shot, a glide to a two-shot, a glide to an MCU, a
+snap zoom, a whip, two pull-back glides, then a crossfade into the karinderya. It prints `checkCam` before rendering.
+
+```
+npx esbuild camera_preview.ts --bundle --outfile=camtest.js
+echo '<html><body style="margin:0;background:#000"><script src="camtest.js"></script></body></html>' > camera.html
+node camera_shoot.js            # every frame -> cf/NNN.png (or: node camera_shoot.js 0,40,110 for some)
+ffmpeg -framerate 30 -i cf/%03d.png -pix_fmt yuv420p camtest.mp4
+python ../../scripts/camera_motion.py camtest.mp4 ../../../references/ninong/vid/cam1.mp4   # compare with the reference
+```
