@@ -14,22 +14,34 @@
 import * as THREE from "three";
 
 // ---------------- spec ----------------
-export type HairStyle = "scallop" | "long" | "bun" | "pigtails" | "crew" | "bald";
+export type HairStyle = "scallop" | "long" | "bun" | "pigtails" | "crew" | "bald" | "ponytail" | "curly" | "spiky" | "bob" | "balding";
 export type Pattern = "plain" | "hstripes" | "vstripes" | "plaid" | "dots" | "floral";
-export type Top = "polo" | "tee" | "dress" | "apron" | "jersey" | "blouse";
+export type Top = "polo" | "tee" | "dress" | "apron" | "jersey" | "blouse" | "sando" | "barong" | "hoodie" | "uniform" | "jacket" | "vest";
+export type Age = "kid" | "teen" | "adult" | "senior";
+export type Hat = "cap" | "straw" | "hardhat" | "scarf" | "flower" | "headband";
 export type CharSpec = {
   name: string;
-  kid?: boolean;
+  kid?: boolean;                   // same as age "kid"
+  age?: Age;                       // teen: smaller head (2.45 HH); senior: a slight stoop
   height: number;                 // metres, whole body
   skin: string;
   hair: { style: HairStyle; color: string; streak?: string };
   outfit: {
-    top: Top; color: string; pattern?: Pattern; accent?: string;   // accent: stripes / pattern / trim colour
+    top: Top; color: string; pattern?: Pattern; accent?: string;   // accent: stripes / pattern / trim / inner shirt colour
     collarBow?: string;            // colour of a little bow at the collar
     belt?: boolean; pants?: string; apron?: string; number?: string; necklace?: boolean;
+    patch?: string;                // short word on a uniform / jersey chest patch ("TANOD", "GURO"); never a real brand
+    skirt?: boolean;               // pants colour becomes a flared skirt
+    lanyard?: string;              // ID lace colour
   };
   stubble?: boolean; blush?: boolean; glasses?: boolean; earrings?: boolean;
-  build?: number;                  // torso width multiplier (1 = normal, 1.15 = stocky)
+  mustache?: boolean; beard?: boolean; mole?: boolean; wrinkles?: boolean; lashes?: boolean; bigEyes?: boolean;
+  hat?: { kind: Hat; color: string };
+  towel?: string;                  // a bimpo over the right shoulder (colour)
+  bag?: string;                    // sling bag across the body (colour)
+  cane?: boolean;                  // walking stick in the left hand
+  build?: number;                  // torso width multiplier (1 = normal, 1.15 = stocky, 0.9 = payat)
+  belly?: number;                  // 0..1 tummy bulge
 };
 
 export type Expr = "neutral" | "happy" | "excited" | "surprised" | "smug" | "annoyed" | "sad" | "worried" | "sleepy" | "laugh";
@@ -190,8 +202,13 @@ function drawFace(ctx: CanvasRenderingContext2D, spec: CharSpec, k: FaceKey) {
           c.beginPath(); c.moveTo(-0.065, 0.005); c.lineTo(0.065, 0.0); stroke(c, 0.018); break;
         case "worried": case "sad":
           c.beginPath(); c.ellipse(0, 0.005, 0.034, 0.054, 0, 0, 7); fill(c, "#1a1214"); break;
-        default:                           // neutral / annoyed: small black vertical ovals
-          c.beginPath(); c.ellipse(0, 0, 0.036, 0.06, 0, 0, 7); fill(c, "#1a1214");
+        default:                           // neutral / annoyed: small black vertical ovals (kids: big shiny eyes)
+          if (spec.bigEyes) {
+            c.beginPath(); c.ellipse(0, 0, 0.062, 0.075, 0, 0, 7); fill(c, "#ffffff"); stroke(c, 0.012);
+            c.beginPath(); c.ellipse(0, 0.012, 0.04, 0.054, 0, 0, 7); fill(c, "#1a1214");
+            c.beginPath(); c.arc(-0.014, -0.012, 0.012, 0, 7); fill(c, "#ffffff");
+          } else { c.beginPath(); c.ellipse(0, 0, 0.036, 0.06, 0, 0, 7); fill(c, "#1a1214"); }
+          if (spec.lashes) for (let i = 0; i < 3; i++) { c.beginPath(); const a = -0.9 + i * 0.35; c.moveTo(s * 0.03 * Math.cos(a), -0.055); c.lineTo(s * (0.045 + 0.02 * i), -0.08 + 0.012 * i); stroke(c, 0.01); }
       }
     });
     // brows
@@ -203,6 +220,19 @@ function drawFace(ctx: CanvasRenderingContext2D, spec: CharSpec, k: FaceKey) {
       c.rotate(s * b[0]); c.beginPath(); c.moveTo(-0.06, 0); c.lineTo(0.06, 0); stroke(c, e === "annoyed" ? 0.032 : 0.024);
     });
   }
+  if (spec.wrinkles) {
+    for (const s of [-1, 1]) at(s * (EX + 0.11), EY, (c) => { for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(0, i * 0.022); c.lineTo(s * 0.035, i * 0.03); stroke(c, 0.007, "rgba(60,40,36,0.6)"); } });
+    at(0, EY + 0.2, (c) => { for (let i = 0; i < 2; i++) { c.beginPath(); c.moveTo(-0.1, i * 0.03); c.quadraticCurveTo(0, i * 0.03 - 0.015, 0.1, i * 0.03); stroke(c, 0.007, "rgba(60,40,36,0.5)"); } });
+    for (const s of [-1, 1]) at(s * 0.1, MY + 0.04, (c) => { c.beginPath(); c.moveTo(0, -0.04); c.quadraticCurveTo(s * 0.02, 0, 0, 0.04); stroke(c, 0.007, "rgba(60,40,36,0.5)"); });
+  }
+  if (spec.beard) for (let i = 0; i < 40; i++) {
+    const a = -1.2 + (i / 40) * 2.4, rr = 0.3 + 0.04 * hash(i);
+    at(Math.sin(a) * rr, 0.24 - Math.cos(a) * 0.1 + 0.05 * hash(i + 9), (c) => { c.beginPath(); c.arc(0, 0, 0.013, 0, 7); fill(c, "#3a2a26"); });
+  }
+  if (spec.mustache) at(0, MY + 0.075, (c) => {
+    c.scale(1.7, 1.5); c.beginPath(); c.moveTo(-0.08, 0.02); c.quadraticCurveTo(-0.04, -0.035, 0, -0.005); c.quadraticCurveTo(0.04, -0.035, 0.08, 0.02); c.quadraticCurveTo(0.04, 0.0, 0, 0.012); c.quadraticCurveTo(-0.04, 0.0, -0.08, 0.02); fill(c, "#241a1c");
+  });
+  if (spec.mole) at(0.17, MY + 0.06, (c) => { c.beginPath(); c.arc(0, 0, 0.014, 0, 7); fill(c, "#3a2622"); });
   if (spec.glasses) for (const s of [-1, 1]) at(s * EX, EY, (c) => { c.beginPath(); c.arc(0, 0, 0.085, 0, 7); stroke(c, 0.012); });
   if (spec.glasses) at(0, EY, (c) => { c.beginPath(); c.moveTo(-0.05, 0); c.lineTo(0.05, 0); stroke(c, 0.012); });
 
@@ -238,10 +268,11 @@ const HAIR_TW = 1024, HAIR_TH = 512;
 /** hairline height fraction (from the chin) around the head: u = 0.5 front, 0/1 back. */
 function hairline(style: HairStyle, u: number) {
   const front = Math.cos((u - 0.5) * 2 * Math.PI) * 0.5 + 0.5;        // 1 at the front, 0 at the back
-  const base = style === "long" ? 0.72 - 0.6 * (1 - front) : style === "crew" ? 0.8 - 0.32 * (1 - front) : 0.78 - 0.4 * (1 - front);
+  const base = style === "long" || style === "bob" ? 0.72 - 0.6 * (1 - front) : style === "crew" || style === "spiky" ? 0.8 - 0.32 * (1 - front)
+    : style === "balding" ? 0.97 - 0.62 * (1 - front) : style === "curly" ? 0.76 - 0.38 * (1 - front) : 0.78 - 0.4 * (1 - front);
   const scallop = style === "scallop" ? 0.014 * Math.abs(Math.sin(u * Math.PI * 12)) : 0.004 * Math.abs(Math.sin(u * Math.PI * 14));
   // side part / swoop over the forehead
-  const swoop = style === "scallop" || style === "crew" ? 0.05 * Math.exp(-Math.pow((u - 0.44) / 0.06, 2)) : 0;
+  const swoop = style === "scallop" || style === "crew" || style === "ponytail" ? 0.05 * Math.exp(-Math.pow((u - 0.44) / 0.06, 2)) : 0;
   return base + scallop + swoop;
 }
 
@@ -262,6 +293,7 @@ function hairTexture(spec: CharSpec) {
   }
   ctx.lineTo(HAIR_TW, 0); ctx.closePath();
   ctx.fillStyle = "#" + col.getHexString(); ctx.fill();
+  if (spec.hair.style === "balding") ctx.clearRect(0, 0, HAIR_TW, HAIR_TH * 0.55);   // a shiny crown, hair only round the back and sides
   // painted strands
   ctx.save(); ctx.clip();
   const light = col.clone().lerp(new THREE.Color("#8a8590"), 0.35);
@@ -282,8 +314,9 @@ function hairShell(spec: CharSpec, mat: THREE.Material) {
   // egg profile from f = 0.3 up, pushed out with lobes so the silhouette is bumpy ("scalloped")
   const n = 40, F0 = 0.3, th0 = Math.acos(1 - 2 * F0);
   const pts: THREE.Vector2[] = [];
-  const lobes = spec.hair.style === "scallop" ? 7 : spec.hair.style === "crew" ? 5 : 3;
-  const amp = spec.hair.style === "scallop" ? 0.07 : spec.hair.style === "crew" ? 0.03 : 0.03;
+  const st = spec.hair.style;
+  const lobes = st === "scallop" ? 7 : st === "curly" ? 12 : st === "crew" || st === "spiky" ? 5 : 3;
+  const amp = st === "scallop" ? 0.07 : st === "curly" ? 0.1 : st === "balding" ? 0.0 : 0.03;
   for (let i = 0; i <= n; i++) {
     const th = th0 + (i / n) * (Math.PI - th0);
     const y = L.headH / 2 - (Math.cos(th) * L.headH) / 2;
@@ -297,7 +330,7 @@ function hairShell(spec: CharSpec, mat: THREE.Material) {
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), y = p.getY(i);
     const phi = Math.atan2(x, z);
-    const s = 1 + (spec.hair.style === "scallop" ? 0.045 : 0.012) * Math.abs(Math.sin(phi * 5)) * smooth((y - 0.45) / 0.3);
+    const s = 1 + (st === "scallop" ? 0.045 : st === "curly" ? 0.07 : 0.012) * Math.abs(Math.sin(phi * (st === "curly" ? 9 : 5))) * smooth((y - 0.45) / 0.3);
     p.setXYZ(i, x * s, y, z * s);
   }
   geo.computeVertexNormals();
@@ -347,6 +380,42 @@ function clothesTexture(spec: CharSpec, torsoH: number) {
     ctx.fillStyle = "#ffffff"; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(xOf(0.5), yOf(neckY - 0.2 - i * 0.12), 9, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); }
     ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 4; ctx.strokeRect(xOf(0.56), yOf(neckY - 0.18), 50, 46);   // pocket
   }
+  if (o.top === "sando") {                       // tank top: skin at the shoulders, deep neckline
+    ctx.fillStyle = spec.skin;
+    for (const u of [0.26, 0.74]) { ctx.beginPath(); ctx.ellipse(xOf(u), yOf(torsoH), 70, 150, 0, 0, 7); ctx.fill(); }
+    ctx.beginPath(); ctx.ellipse(xOf(0.5), yOf(torsoH), 80, 90, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(xOf(0.0), yOf(torsoH), 90, 90, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(xOf(1), yOf(torsoH), 90, 90, 0, 0, 7); ctx.fill();
+  }
+  if (o.top === "barong") {                      // sheer cream with embroidered panels down the front
+    ctx.strokeStyle = acc; ctx.lineWidth = 3; ctx.globalAlpha = 0.8;
+    for (const u of [0.44, 0.56]) for (let y = yOf(neckY) + 20; y < yOf(beltY) - 10; y += 36) { ctx.beginPath(); ctx.ellipse(xOf(u), y, 14, 12, 0, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(xOf(u), y + 12); ctx.lineTo(xOf(u), y + 24); ctx.stroke(); }
+    ctx.globalAlpha = 1; ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(xOf(0.497), yOf(neckY), 6, yOf(beltY) - yOf(neckY));
+  }
+  if (o.top === "hoodie") {
+    ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.beginPath(); ctx.roundRect(xOf(0.41), yOf(torsoH * 0.5), xOf(0.18), yOf(torsoH * 0.3) - yOf(torsoH * 0.5), 24); ctx.fill();
+    ctx.strokeStyle = acc; ctx.lineWidth = 6; for (const u of [0.475, 0.525]) { ctx.beginPath(); ctx.moveTo(xOf(u), yOf(neckY)); ctx.lineTo(xOf(u), yOf(neckY - 0.25)); ctx.stroke(); }
+  }
+  if (o.top === "jacket" || o.top === "vest") {   // open front showing the shirt (accent) underneath
+    ctx.fillStyle = acc; ctx.beginPath(); ctx.moveTo(xOf(0.45), yOf(neckY + 0.06)); ctx.lineTo(xOf(0.55), yOf(neckY + 0.06)); ctx.lineTo(xOf(0.535), yOf(beltY)); ctx.lineTo(xOf(0.465), yOf(beltY)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(xOf(0.45), yOf(neckY + 0.06)); ctx.lineTo(xOf(0.465), yOf(beltY)); ctx.moveTo(xOf(0.55), yOf(neckY + 0.06)); ctx.lineTo(xOf(0.535), yOf(beltY)); ctx.stroke();
+    if (o.top === "vest") { ctx.fillStyle = spec.skin; for (const u of [0.25, 0.75]) { ctx.beginPath(); ctx.ellipse(xOf(u), yOf(torsoH), 60, 120, 0, 0, 7); ctx.fill(); } }
+  }
+  if (o.top === "uniform") {                     // button shirt with shoulder tabs and a chest patch
+    ctx.fillStyle = "rgba(0,0,0,0.25)"; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(xOf(0.5), yOf(neckY - 0.1 - i * 0.12), 8, 0, 7); ctx.fill(); }
+    ctx.fillStyle = acc; for (const u of [0.3, 0.7]) ctx.fillRect(xOf(u) - 40, yOf(torsoH * 0.97), 80, 30);
+    ctx.fillStyle = "rgba(0,0,0,0.15)"; ctx.fillRect(xOf(0.4), yOf(neckY - 0.06), 6, yOf(beltY) - yOf(neckY - 0.06));
+  }
+  if (o.patch) {
+    const px = o.top === "jersey" ? 0.5 : 0.565, py = o.top === "jersey" ? torsoH * 0.7 : neckY - 0.16;
+    ctx.font = `bold 60px Arial`; const tw = ctx.measureText(o.patch).width + 30;
+    ctx.fillStyle = "#fff6e0"; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.roundRect(xOf(px) - tw / 2, yOf(py) - 44, tw, 76, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#b0282a"; ctx.textAlign = "center"; ctx.fillText(o.patch, xOf(px), yOf(py) + 18);
+  }
+  if (o.lanyard) {
+    ctx.strokeStyle = o.lanyard; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(xOf(0.44), yOf(neckY + 0.04)); ctx.lineTo(xOf(0.5), yOf(neckY - 0.32)); ctx.lineTo(xOf(0.56), yOf(neckY + 0.04)); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(xOf(0.5) - 30, yOf(neckY - 0.32), 60, 80, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#6aa8d8"; ctx.fillRect(xOf(0.5) - 18, yOf(neckY - 0.32) + 12, 36, 30);
+  }
   if (o.top === "dress") { ctx.fillStyle = "#f6e2c8"; ctx.beginPath(); ctx.moveTo(xOf(0.45), yOf(neckY + 0.05)); ctx.lineTo(xOf(0.5), yOf(neckY - 0.14)); ctx.lineTo(xOf(0.55), yOf(neckY + 0.05)); ctx.fill(); }
   if (o.top === "jersey") {
     ctx.fillStyle = acc; ctx.font = `bold 120px Arial`; ctx.textAlign = "center"; ctx.fillText(o.number ?? "7", xOf(0.5), yOf(torsoH * 0.45));
@@ -378,12 +447,16 @@ export class Character {
   private fxSparkles: THREE.Sprite[] = [];
   private fxSweat: THREE.Mesh;
   private kidK: number;
+  private lift = 0;
+  private cane?: THREE.Mesh;
   private mats: Record<string, THREE.MeshStandardMaterial>;
 
   constructor(spec: CharSpec) {
     this.spec = spec;
+    if (spec.age === "kid") spec = this.spec = { ...spec, kid: true };
     this.kidK = spec.kid ? 0.82 : 1;
-    const totalHH = spec.kid ? 2.0 : 2.32;
+    this.lift = spec.age === "teen" ? 0.12 : 0;            // teens: longer legs, so the head reads smaller
+    const totalHH = (spec.kid ? 2.0 : 2.32) + this.lift;
     this.hh = spec.height / totalHH;
     this.body.scale.setScalar(this.hh);
     this.root.add(this.body);
@@ -400,9 +473,17 @@ export class Character {
     const k = this.kidK;
     // torso
     const torsoH = (L.torsoTop - L.torsoBot) * k;
-    const flare = spec.outfit.top === "dress" ? 0.18 : 0;
+    const flare = spec.outfit.top === "dress" || spec.outfit.skirt ? 0.18 : 0;
     const torsoGeo = lathe(torsoProfile(L.torsoR * (spec.build ?? 1), torsoH, flare), 64);
     torsoGeo.scale(1, 1, 0.86);
+    if (spec.belly) {                                      // tummy: push the lower front out
+      const p = torsoGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < p.count; i++) {
+        const z = p.getZ(i), v = p.getY(i) / torsoH;
+        if (z > 0) p.setZ(i, z * (1 + spec.belly * 0.45 * Math.exp(-Math.pow((v - 0.36) / 0.2, 2))));
+      }
+      torsoGeo.computeVertexNormals();
+    }
     this.mats.cloth.map = clothesTexture(spec, torsoH); this.mats.cloth.emissiveMap = this.mats.cloth.map;
     const torso = withOutline(new THREE.Mesh(torsoGeo, this.mats.cloth), OUTLINE_W);
     torso.name = "torso";
@@ -447,6 +528,76 @@ export class Character {
         bow.scale.set(1.6, 0.8, 0.6); bow.position.set(s * 0.47, 0.6, 0.02); this.head.add(bow);
       }
     }
+    if (spec.hair.style !== "bald") {
+      const hairSolid = new THREE.MeshStandardMaterial({ color: spec.hair.color, roughness: 0.42 });
+      const add = (g: THREE.BufferGeometry, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, rx = 0) => {
+        const m = withOutline(new THREE.Mesh(g, hairSolid), OUTLINE_W * 0.8); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.x = rx; this.head.add(m); return m;
+      };
+      if (spec.hair.style === "ponytail") { add(new THREE.SphereGeometry(0.14, 20, 14), 0, 0.62, -0.5); add(new THREE.SphereGeometry(0.13, 20, 14), 0, 0.3, -0.58, 0.9, 1.9, 0.9, -0.25); }
+      if (spec.hair.style === "bob") {
+        const pts: THREE.Vector2[] = [];
+        for (let i = 0; i <= 16; i++) { const v = i / 16; pts.push(new THREE.Vector2(0.52 + 0.06 * Math.sin(v * Math.PI), -0.15 + v * 1.0)); }
+        const c = withOutline(new THREE.Mesh(new THREE.LatheGeometry(pts, 40, Math.PI * 0.3, Math.PI * 1.4), hairSolid), OUTLINE_W * 0.8);
+        c.position.y = -0.12; this.head.add(c);
+      }
+      if (spec.hair.style === "spiky") for (let i = 0; i < 7; i++) {
+        const a = -0.9 + i * 0.3, cone = add(new THREE.ConeGeometry(0.09, 0.26, 10), Math.sin(a) * 0.25, 0.86 - Math.abs(a) * 0.08, 0.05 + Math.cos(a) * 0.05 - 0.15);
+        cone.rotation.z = -a * 0.7; cone.rotation.x = -0.3;
+      }
+    }
+    if (spec.hat) {
+      const hm = new THREE.MeshStandardMaterial({ color: spec.hat.color, roughness: 0.6, emissive: new THREE.Color(spec.hat.color), emissiveIntensity: CHAR_LIFT });
+      const put = (g: THREE.BufferGeometry, x: number, y: number, z: number, rx = 0, sx = 1, sy = 1, sz = 1, ink = true) => {
+        const m = ink ? withOutline(new THREE.Mesh(g, hm), OUTLINE_W * 0.7) : new THREE.Mesh(g, hm); m.position.set(x, y, z); m.rotation.x = rx; m.scale.set(sx, sy, sz); m.castShadow = true; this.head.add(m); return m;
+      };
+      const crown = (r: number, y: number) => new THREE.SphereGeometry(r, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, y, 0);
+      switch (spec.hat.kind) {
+        case "cap": put(crown(0.54, 0), 0, 0.6, -0.02, -0.12, 1, 0.62, 1); put(new THREE.CylinderGeometry(0.34, 0.34, 0.035, 24, 1, false, -Math.PI / 2, Math.PI), 0, 0.64, 0.36, 0.22, 1.05, 1, 1.35); break;
+        case "hardhat": put(crown(0.56, 0), 0, 0.56, 0, -0.05, 1, 0.75, 1); put(new THREE.CylinderGeometry(0.64, 0.64, 0.03, 32), 0, 0.57, 0.04); break;
+        case "straw": put(new THREE.CylinderGeometry(0.4, 0.5, 0.28, 24), 0, 0.82, -0.02, -0.08); put(new THREE.CylinderGeometry(0.8, 0.8, 0.03, 36), 0, 0.7, 0, -0.08); break;
+        case "scarf": put(crown(0.6, 0), 0, 0.4, -0.02, -0.1, 1, 0.98, 1.04); hm.side = THREE.DoubleSide; put(new THREE.CylinderGeometry(0.5, 0.56, 0.5, 24, 1, true, Math.PI * 0.55, Math.PI * 0.9), 0, 0.22, -0.04, 0, 1, 1, 1, false); break;
+        case "headband": put(new THREE.TorusGeometry(0.5, 0.035, 8, 40), 0, 0.62, 0, Math.PI / 2 - 0.15); break;
+        case "flower": for (let i = 0; i < 5; i++) put(new THREE.SphereGeometry(0.05, 10, 8), 0.4 + 0.06 * Math.cos(i * 1.26), 0.62 + 0.06 * Math.sin(i * 1.26), 0.15);
+          put(new THREE.SphereGeometry(0.04, 10, 8), 0.4, 0.62, 0.17).material = new THREE.MeshStandardMaterial({ color: "#ffd36a" }); break;
+      }
+    }
+    if (spec.towel) {                                      // bimpo draped over the right shoulder
+      const tm = new THREE.MeshStandardMaterial({ color: spec.towel, roughness: 0.9, emissive: new THREE.Color(spec.towel), emissiveIntensity: CHAR_LIFT });
+      // a flat strip that follows the body: down the chest, over the shoulder, down the back
+      const k = this.kidK, tb = this.torsoBot(), th = (L.torsoTop - L.torsoBot) * k, rr = L.torsoR * (spec.build ?? 1), x = -rr * 0.55;
+      const zf = rr * 0.86 + 0.03 + (spec.belly ?? 0) * 0.05;
+      const path = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(x, tb + th * 0.45, zf), new THREE.Vector3(x, tb + th * 0.82, zf * 0.92), new THREE.Vector3(x * 0.95, tb + th * 1.0, zf * 0.45),
+        new THREE.Vector3(x * 0.95, tb + th * 1.04, 0), new THREE.Vector3(x * 0.95, tb + th * 1.0, -zf * 0.45), new THREE.Vector3(x, tb + th * 0.82, -zf * 0.92), new THREE.Vector3(x, tb + th * 0.5, -zf)]);
+      const N = 24, wd = 0.11, pos: number[] = [], idx: number[] = [];
+      for (let i = 0; i <= N; i++) {
+        const u = i / N, c = path.getPoint(u);
+        for (const sgn of [-1, 1]) pos.push(c.x + sgn * wd, c.y, c.z);
+        if (i < N) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      tm.side = THREE.DoubleSide;
+      const tw = new THREE.Mesh(g, tm); tw.name = "towel"; this.body.add(tw);
+      // ink edges: thin dark tubes along both long sides and the hem ends
+      const inkM = new THREE.MeshBasicMaterial({ color: INK });
+      for (const sgn of [-1, 1]) {
+        const side = new THREE.CatmullRomCurve3(path.getPoints(N).map((p) => new THREE.Vector3(p.x + sgn * wd, p.y, p.z)));
+        this.body.add(new THREE.Mesh(new THREE.TubeGeometry(side, N, 0.009, 5), inkM));
+      }
+    }
+    if (spec.bag) {                                        // sling bag: strap across the chest, pouch at the left hip
+      const bm = new THREE.MeshStandardMaterial({ color: spec.bag, roughness: 0.7, emissive: new THREE.Color(spec.bag), emissiveIntensity: CHAR_LIFT });
+      const tb = this.torsoBot(), th = (L.torsoTop - L.torsoBot) * this.kidK, r = L.torsoR * (spec.build ?? 1);
+      const strap = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-r * 0.75, tb + th * 0.88, 0.05), new THREE.Vector3(0, tb + th * 0.55, r * 0.98 + 0.03 + (spec.belly ?? 0) * 0.08), new THREE.Vector3(r * 0.9, tb + th * 0.25, 0.12)]), 16, 0.022, 6), bm);
+      const pouch = withOutline(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.08), bm), OUTLINE_W * 0.6);
+      pouch.position.set(r * 0.95, tb + th * 0.2, 0.12); pouch.rotation.y = 0.6;
+      this.body.add(strap, pouch);
+    }
+    if (spec.cane) {
+      this.cane = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 8).translate(0, -0.5, 0), new THREE.MeshStandardMaterial({ color: "#7a4a2a", roughness: 0.6 })), OUTLINE_W * 0.5);
+      this.body.add(this.cane);
+    }
     if (spec.earrings) for (const s of [-1, 1]) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 8, 20), new THREE.MeshStandardMaterial({ color: "#e0b23a", roughness: 0.3, metalness: 0.6 }));
       ring.position.set(s * 0.46, 0.2, 0); ring.rotation.y = Math.PI / 2; this.head.add(ring);
@@ -479,7 +630,7 @@ export class Character {
     this.update({ t: 0 });
   }
 
-  private torsoBot() { return this.spec.kid ? L.torsoBot * 0.8 : L.torsoBot; }
+  private torsoBot() { return (this.spec.kid ? L.torsoBot * 0.8 : L.torsoBot) + this.lift; }
   private headBot() { return this.torsoBot() + (L.headBot - L.torsoBot) * this.kidK; }
 
   /** Move every mesh onto one render layer (NOINK from ink.ts), so the world ink pass does not outline the
@@ -513,7 +664,7 @@ export class Character {
     const idle = Math.sin(t * 2.1 + seed * 6) * 0.012;
     const bob = walking ? 0.035 * Math.abs(Math.sin(ph * 2 * Math.PI)) : idle;
     this.body.position.y = bob * this.hh;
-    this.body.rotation.x = walking ? 0.12 : 0.01 * Math.sin(t * 1.3 + seed);
+    this.body.rotation.x = (walking ? 0.12 : 0.01 * Math.sin(t * 1.3 + seed)) + (this.spec.age === "senior" ? 0.07 : 0);
     this.body.rotation.z = walking ? 0.03 * Math.sin(ph * 2 * Math.PI) : 0.012 * Math.sin(t * 1.7 + seed * 3);
 
     // --- head ---
@@ -536,6 +687,11 @@ export class Character {
       this.arms[s].mesh.geometry.dispose();
       this.arms[s].mesh.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([sh, elbow, hand]), 20, L.armR, 8, false);
       this.arms[s].hand.position.copy(hand);
+      if (s === 1 && this.cane) {                         // cane from the left hand to the ground
+        const foot = new THREE.Vector3(hand.x + 0.08, L.footY, hand.z + 0.12);
+        this.cane.position.copy(hand); this.cane.scale.set(1, hand.distanceTo(foot), 1);
+        this.cane.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), foot.clone().sub(hand).normalize());
+      }
     }
     // --- legs ---
     for (let s = 0; s < 2; s++) {
@@ -544,7 +700,7 @@ export class Character {
       const swing = walking ? Math.cos(p * 2 * Math.PI) : 0;          // + = foot forward
       const lift = walking ? Math.max(0, Math.sin(p * 2 * Math.PI)) : 0;
       const stride = 0.22 * k;
-      const hip = new THREE.Vector3(side * L.hipX, (L.hipY - 0.0) * (this.spec.kid ? 0.8 : 1), 0);
+      const hip = new THREE.Vector3(side * L.hipX, L.hipY * (this.spec.kid ? 0.8 : 1) + this.lift, 0);
       const ankle = new THREE.Vector3(side * L.hipX * 1.05, L.ankleY + 0.16 * lift, stride * swing);
       const knee = hip.clone().lerp(ankle, 0.5).add(new THREE.Vector3(side * 0.015, 0, 0.05 + 0.14 * lift));
       this.legs[s].mesh.geometry.dispose();

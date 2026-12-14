@@ -64,6 +64,14 @@ Implemented in `templates/ninong/character.ts`; test renders are in `references/
 - Hair is a 3D shell with a scalloped silhouette and painted strands that turns with the head.
 - They cast real shadows and receive the scene light.
 
+## 2c. Our cast library (story-driven)
+- Never a fixed cast: each script's `## Cast` lines make the characters (`templates/ninong/cast_ph.ts`). The role
+  picks the outfit and props of a Filipino archetype; the traits pick body, hair, face, hat, props, skin, colours.
+- Reference sheets of our designs: `references/ninong/ours/cast_roles.png` (all 36 roles, both genders where it
+  applies), `cast_story_lechon.png`, `cast_story_bangka.png`.
+- Variety rules: adults ~2.3 HH, teens ~2.45 HH (longer legs), kids 2.0 HH with big shiny eyes, seniors stoop
+  ~4° with grey hair and wrinkles; no two cast members share gender + age + hair + main colour.
+
 ## 3. Colour and light (measured over the 19 stills)
 - Luma median 0.58 (0.49-0.78), p5 0.13, p98 0.91. HSV saturation median 0.52: brighter and more saturated than
   the bridge (0.43-0.54 luma).

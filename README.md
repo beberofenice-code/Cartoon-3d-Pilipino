@@ -24,6 +24,7 @@ The engine was proven on **The Bridge That Fell for a Song**, a 67 s short about
 | `references/ninong/` | 19 reference stills, 16 reference clips, and contact sheets |
 | `templates/ninong/locations.ts` | 40 location presets, `checkUnique()` (new places every video) and `checkRoute()` (moving around inside a video) |
 | `templates/ninong/world_ph.ts` | The 3D barangay places: `buildSet(loc)` with props kit, 8 hand-built layouts, generic fallback, sky/hills, occasion decor, actor and camera marks |
+| `templates/ninong/cast_ph.ts` | Story-driven casting: `parseCast()` reads the script's `## Cast` lines, and `castFromStory()` builds each character from its role (36 Filipino archetypes) and traits (Tagalog/English) |
 | `templates/ninong/camera_ph.ts` | The reference's camera moves: creeping holds, constant-speed glides, whips, snap zooms, follow tracks, crossfades; framing helpers; `checkCam()` checks a plan against the measured values |
 | `templates/ninong/paint_ph.ts` | Painted canvas textures (hollow block, plaster, tiles, corrugated roof, shop fronts, signs...) |
 | `templates/ninong/lights_ph.ts` | Tropical light presets: noon, afternoon, golden, interior, night |

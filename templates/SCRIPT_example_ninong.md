@@ -5,6 +5,19 @@ apron, hair bun), **Aling Cora** (sari-sari owner, glasses), **the tambays** (th
 Cultural notes checked: fiesta lechon is usually ordered whole from a lechonero; a 20-25 kg lechon costs several
 thousand pesos; a "bilao" is a round woven tray used to bring food to a handaan.
 
+## Cast
+(one line each: `name | role, traits | age | m/f`; `castFromStory()` in `templates/ninong/cast_ph.ts` builds the
+3D characters from these lines, so a new story gets new characters)
+- Tito Boyet | tito, mataba, stubble, striped polo, dilaw | 50 | m
+- Tita Nora | kusinera ng karinderya, nakapusod, asawa ni Boyet | 47 | f
+- Aling Cora | tindera ng sari-sari, salamin, kulot, nunal | 58 | f
+- Mang Ador | barbero, bigote, payat | 60 | m
+- Mang Lito | tricycle driver, sumbrero, bimpo, moreno | 45 | m
+- Jun | tambay, jersey, asul | 17 | m
+- Paolo | tambay, jersey, pula, spiky | 16 | m
+- Bong | tambay, jersey, dilaw, kulot, mataba | 17 | m
+- Lechonero | vendor, lechonero, straw hat | 40 | m
+
 Setting: **Batangas town, Piyesta** (region + occasion differ from every video in `LEDGER.json`).
 Each line gives its **place** and **light**. None of the places was used by an earlier video (the reference
 used the porch, kitchen, street, gate, yard, sala and night yard), so it passes

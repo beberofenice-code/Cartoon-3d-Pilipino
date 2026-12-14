@@ -41,3 +41,15 @@ node camera_shoot.js            # every frame -> cf/NNN.png (or: node camera_sho
 ffmpeg -framerate 30 -i cf/%03d.png -pix_fmt yuv420p camtest.mp4
 python ../../scripts/camera_motion.py camtest.mp4 ../../../references/ninong/vid/cam1.mp4   # compare with the reference
 ```
+
+# Cast sheets
+
+`cast_preview.ts` renders one tile per character: `mode=arch` (every role in `ARCHETYPES`), `mode=story` (the cast of
+`templates/SCRIPT_example_ninong.md`), or `mode=story2` (a second example story).
+
+```
+npx esbuild cast_preview.ts --bundle --outfile=castsheet.js --loader:.md=text
+echo '<html><body style="margin:0"><script src="castsheet.js"></script></body></html>' > cast.html
+node cast_shoot.js arch story        # -> tiles_<mode>/NN.png + labels.json (+ cast.json for story)
+python cast_sheet.py tiles_story 9 cast.png "My cast"
+```
