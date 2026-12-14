@@ -103,7 +103,10 @@ Measured from `references/ninong/` (details in `references/NINONG_STYLE_BIBLE.md
   - After the final render: `python scripts/ledger.py add --title ... --places ... --region ... --occasion ...` and commit LEDGER.json.
   - Copy `templates/ninong/locations.ts` and `templates/ninong/lights_ph.ts` next to the bridge files in `src/videos/<name>/`.
   - Add `loc: LocId` (and an optional `light: LightPH`) to every `ShotDef` in story.ts.
-  - build.ts builds one set per used location at `LOCATIONS[loc].origin`, with that place's palette and props.
+  - **3D places: use `templates/ninong/world_ph.ts`** (+ `paint_ph.ts` textures). `buildSet(loc, { occasion, seed, light })` returns `{ root, light, marks }`: add `root` to the scene (it is already placed at `LOCATIONS[loc].origin`), stand characters on `marks.actors[i]`, and start camera moves from `marks.cams.wide / ms / mcu` ([position, lookAt] in world coords). `background(light)` adds the sky dome, flat clouds and hills once per scene (NOINK layer); `applyLight(scene, cam, light, target)` sets sun, hemi light, fog and shadow box.
+  - 8 places are hand laid out (`BUILT_LAYOUTS`: barberya, karinderya, tricycle_terminal, sari_sari, palengke, basketball, piyesta_kalye, covered_court). Every other LocId gets a generic street or room from its palette and props: give a new video's main places a hand layout in `LAYOUTS` (they are short functions built from the kit: house, blockWall, gate, stall, counter, tricycle, palm, powerPole, bunting, parol...).
+  - Check a place before shooting it: `templates/ninong/preview/` world harness (`world_shoot.js "x@loc=...&cam=ms&light=golden&occ=Piyesta"`). Samples: `references/ninong/ours/world_places.png`.
+  - Bunting/flag props must not cast shadows (they print as dashed marks on the ground through the ink pass).
   - world.ts/cast.ts/Bridge.tsx read `LIGHTS_PH[shot.light ?? LOCATIONS[shot.loc].light]` and `LOOK_PH[...]`.
   - `checkUnique(places, ledger, {region, occasion})` is the same hard check in code. `checkRoute(SHOTS)` is advice within the video (≥3 places, ≤50 % each, ≤20 s per stay, a time-of-day change).
   - Place changes: a whip pan, a push through a gate, door or window, or an 8 f crossfade. Keep the tropical background layers (blue sky, flat clouds, hills, palms, wires); the decor (parol, bunting, candles) follows the video's occasion.

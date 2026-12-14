@@ -52,11 +52,11 @@ export const LIGHTS_PH: Record<LightPH, LightPreset> = {
   // Give the practicals HDR emissive (>1) so bloom (threshold 1.0) picks only them.
   night: {
     az: 140, el: 35,
-    lit: [0.42, 0.48, 0.78], shade: [0.12, 0.13, 0.26], lift: [0.04, 0.05, 0.14], lambert: 0.35, sideK: 0.8, term: 0.12,
+    lit: [0.66, 0.72, 1.0], shade: [0.24, 0.25, 0.42], lift: [0.08, 0.09, 0.2], lambert: 0.35, sideK: 0.8, term: 0.12,
     charTint: [0.78, 0.76, 0.9], charShade: 0.82, charGrad: 0.12, bodyGrad: 0.28, sideTint: [1.0, 0.82, 0.62],
     blob: [0.5, 0.5, 0.7], actorShadow: false,
     top: "#0e1436", hor: "#2c3a74", skyCurve: [0.0, 0.5, 0.8], fog: "#24305e", fogNear: 30, fogFar: 260, sunDisc: "#000000",
-    sunCol: "#9fb4ff", sunI: 0.9, sky: "#34407a", ground: "#2a2230", hemiI: 0.35,
+    sunCol: "#9fb4ff", sunI: 1.2, sky: "#4a58a0", ground: "#3a3040", hemiI: 0.6,
     bias: -0.0004, normalBias: 0.02,
   },
 };

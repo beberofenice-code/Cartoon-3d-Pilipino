@@ -1,0 +1,32 @@
+import * as THREE from "three";
+import { EffectComposer, RenderPass, EffectPass, ToneMappingEffect, ToneMappingMode } from "postprocessing";
+import { InkPass, NOINK } from "../../bridge/ink";
+import { buildSet, applyLight } from "../world_ph";
+import { Character, PRESETS } from "../character";
+import type { LocId } from "../locations";
+const q = new URLSearchParams(location.search);
+const W = +(q.get("w") ?? 540), H = +(q.get("h") ?? 960);
+const id = (q.get("loc") ?? "sari_sari") as LocId, shot = (q.get("cam") ?? "wide") as "wide" | "ms" | "mcu";
+const r = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene();
+const set = buildSet(id, { occasion: q.get("occ") ?? "ordinary day", seed: +(q.get("seed") ?? 1), light: (q.get("light") as any) ?? undefined });
+scene.add(set.root);
+const cast = [PRESETS.boyet, PRESETS.nora, PRESETS.bunso];
+const cam = new THREE.PerspectiveCamera(shot === "wide" ? 50 : 40, W / H, 0.5, 600); cam.layers.enable(NOINK);
+const [cp, cl] = set.marks.cams[shot];
+cam.position.set(...cp); cam.lookAt(...cl);
+set.marks.actors.forEach((a, i) => {
+  const c = new Character(cast[i % 3]); c.root.position.set(...a);
+  const dx = cp[0] - a[0], dz = cp[2] - a[2];
+  c.update({ t: 0.4 + i, yaw: Math.atan2(dx, dz) + (i - 1) * 0.35, expr: (["happy", "excited", "surprised"] as const)[i % 3], gesture: (["hips", "armsOut", "rest"] as const)[i % 3] });
+  c.setLayer(NOINK); scene.add(c.root);
+});
+applyLight(scene, cam, set.light, new THREE.Vector3(...set.marks.actors[0]));
+const comp = new EffectComposer(r, { frameBufferType: THREE.HalfFloatType, multisampling: +(q.get("msaa") ?? 4) });
+comp.addPass(new RenderPass(scene, cam));
+if (q.get("ink") !== "0") { const ip = new InkPass(scene, cam, { color: "#2a2420", widthNear: 4.0, widthFar: 2.4, depthLo: +(q.get("dlo") ?? 0.01), depthHi: +(q.get("dhi") ?? 0.03) }); ip.debug = +(q.get("dbg") ?? 0); comp.addPass(ip); }
+comp.addPass(new EffectPass(cam, new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL })));
+comp.render();
+(window as any).done = true;

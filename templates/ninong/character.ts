@@ -482,8 +482,10 @@ export class Character {
   private torsoBot() { return this.spec.kid ? L.torsoBot * 0.8 : L.torsoBot; }
   private headBot() { return this.torsoBot() + (L.headBot - L.torsoBot) * this.kidK; }
 
-  /** All meshes onto one render layer (e.g. NOINK from ink.ts), keeping layer 0 for shadows. */
-  setLayer(layer: number) { this.root.traverse((o) => { o.layers.enable(layer); }); }
+  /** Move every mesh onto one render layer (NOINK from ink.ts), so the world ink pass does not outline the
+   *  characters again (they have their own outline). The ink pass enables NOINK on the camera, so they are still
+   *  drawn and still cast shadows (three's shadow pass uses the viewing camera's layers). */
+  setLayer(layer: number) { this.root.traverse((o) => { o.layers.set(layer); }); }
 
   /** World position of a hand (for props): side 0 = character's right, 1 = left. */
   handWorld(side: 0 | 1, out = new THREE.Vector3()) { return this.arms[side].hand.getWorldPosition(out); }

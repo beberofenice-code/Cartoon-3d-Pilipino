@@ -14,3 +14,17 @@ mkdir -p fr && node anim.js && ffmpeg -framerate 30 -i fr/%03d.png -pix_fmt yuv4
 Modes: `lineup` (the five example characters), `turn` (front → back in 6 steps), `faces` (10 expressions),
 `walk` (8 phases of the walk cycle), `mcu` (a close-up; add `&e=smug` etc.), `anim&t=<s>` (one frame of the motion test).
 Compare the stills with `references/ninong/img/` using `scripts/sbs_sheet.py`.
+
+# World preview (places)
+
+Renders a place from `../world_ph.ts` with the bridge ink pass and two or three of the example characters on their marks.
+
+```
+npx esbuild world_preview.ts --bundle --outfile=world.js
+echo '<html><body style="margin:0;background:#000"><script src="world.js"></script></body></html>' > world.html
+node world_shoot.js "sari@loc=sari_sari&cam=wide" "fiesta@loc=piyesta_kalye&cam=ms&occ=Piyesta&light=golden"   # -> w_<name>.png
+```
+
+Params: `loc` (any LocId), `cam` (`wide` | `ms` | `mcu`), `light` (`noon` | `afternoon` | `golden` | `interior` | `night`),
+`occ` (`Pasko` | `Piyesta` | `Undas` | `Graduation` | none), `seed`, `ink=0` (ink off), `dbg=1` (ink mask), `w`/`h`.
+If esbuild cannot resolve `three` from `../../bridge/ink.ts`, copy the .ts files into a `src/` folder next to the harness.

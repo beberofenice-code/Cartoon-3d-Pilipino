@@ -81,6 +81,9 @@ Implemented in `templates/ninong/character.ts`; test renders are in `references/
 - Hand-painted textures with grunge: water stains at the foot of walls, chipped paint, tile patterns, wood grain on
   benches and doors. Colours are flat but have a soft painted gradient.
 
+- Implemented in `templates/ninong/world_ph.ts` (kit + 8 hand layouts + generic fallback) and `templates/ninong/paint_ph.ts`
+  (hollow block, plaster, dirt, concrete, tiles, corrugated roof, wood, shop fronts with diamond grills, signs, court floor, sky).
+
 ## 5. Camera movement (measured with feature tracking on cam1-cam8, 540x960, 30 fps)
 Tool: ORB features + a similarity fit per frame pair (pan in px/frame at 540 wide, zoom in %/frame, roll in °/frame).
 - **No hard cuts.** Every apparent cut is a fast camera move: the camera travels from subject to subject.
