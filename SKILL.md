@@ -1,25 +1,33 @@
 ---
 name: cartoon-3d-short
-description: Make a ~55-70 s vertical cartoon story short in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), rendered with three.js inside Remotion. Proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for another video "like the bridge video", "like the soldiers/bridge short", "in that cartoon 3D style", a history/science story short with cartoon characters in 3D, or says "use the cartoon short skill".
+description: Make a ~55-70 s vertical Filipino cartoon story short in the "Ninong" Pinoy barangay style (flat bean-head cartoon cards with scalloped black hair and stick limbs, in a bright tropical 3D barangay with ink lines, bunting, parol stars and palms; Filipino/Taglish narration with one-word captions), rendered with three.js inside Remotion. Every short travels through MANY places (porch, kitchen, street, gate, sari-sari, court, palengke, yard, night plaza): never one location. The engine is the one proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for a Pinoy / Filipino cartoon short, "Ninong style", "like the barangay video", a cartoon 3D story short, or says "use the cartoon short skill".
 ---
 
-# Cartoon 3D story short (three.js + Remotion)
+# Cartoon 3D story short: Pinoy "Ninong" style (three.js + Remotion)
+
+> **Current target look: the Ninong / Pinoy barangay style.** Read `references/NINONG_STYLE_BIBLE.md` and
+> `references/LOCATIONS.md` first, and compare against `references/ninong/` (stills, clips, sheets). Where the
+> bridge values further down disagree with the Ninong section, **the Ninong section wins**. The bridge short is
+> kept as the proven engine (world, cards, ink, lens, grade, sound, QA).
+> **Never stick to one place:** every short moves through at least 5 barangay locations (see "Ninong look" below).
+
 
 Proven example: **The Bridge That Fell for a Song**. It is an original 67 s short about the 1831 Broughton bridge and 74 soldiers marching in step.
 - Code: `src/videos/bridge/` of your Remotion project (composition `BridgeShort`, 1080x1920, 30 fps).
 - Script, voice and sound: `~/bridge-short/`.
 - Style research: `references/`.
 
-The style reference is a channel studied privately (`references/`: STYLE_BIBLE.md, reports/*.md, frames/).
+The style references are studied privately (`references/ninong/` for the current look; STYLE_BIBLE.md, reports/*.md, frames/ for the bridge look).
 - Those videos are private study material. Never upload, publish or send them.
 - Never copy their scripts, characters or shots. Story, characters and voice are always OUR OWN.
 - Never say the channel's name in a voice-over or description.
 
 User rules that apply:
-- No captions or labels in the video.
-- English only.
-- Voice: one steady tone.
-- Jokes are researched real facts.
+- Language: Filipino (Tagalog) or natural Taglish, with short in-character dialogue lines.
+- Captions ON in the Ninong style: one word at a time, white bold rounded sans, thick black outline, centred at ~70 % of the frame height, hard swaps on each word (timed to words.json). No other labels.
+- Voice: one steady narrator tone; character lines may be voiced separately.
+- Jokes are real, checked details (prices, customs, places), never made-up "facts".
+- Several places per short: at least 5 locations, none more than 30 % of the runtime (`checkRoute`).
 - Standard mix: music +3 dB, SFX -6 dB, voice unchanged.
 - Final export 2K vertical: 1440x2560, `--scale 1.3333`.
 - Opus max verifies every check.
@@ -79,7 +87,50 @@ User rules that apply:
     - Fix anything it finds, then run a deep Opus audit.
 11. **Deliver.** SendUserFile the final mp4, update memory, write notes.
 
-## Final look values (bridge after 4 verifier rounds; all in `templates/bridge/`)
+## Ninong look (CURRENT TARGET; overrides the bridge values below)
+Measured from `references/ninong/` (details in `references/NINONG_STYLE_BIBLE.md`).
+- **Script formula (Pinoy slice of life):**
+  - Hook with a time stamp and a promise or problem ("Alas-sais ng umaga, nag-post si Tito Boyet...").
+  - The character travels place to place: each beat happens in a new barangay location.
+  - Escalation through neighbours' reactions (short lines: "Pare", "Mare", "Iho", "Ay").
+  - A time jump ("Kinahapunan", "Kinagabihan") changes both the light and the place.
+  - Ironic payoff, often a callback to the first place with the light changed.
+  - Example: `templates/SCRIPT_example_ninong.md`.
+- **Locations (hard rule):**
+  - Copy `templates/ninong/locations.ts` and `templates/ninong/lights_ph.ts` next to the bridge files in `src/videos/<name>/`.
+  - Add `loc: LocId` (and an optional `light: LightPH`) to every `ShotDef` in story.ts.
+  - build.ts builds one set per used location at `LOCATIONS[loc].origin`, with that place's palette and props.
+  - world.ts/cast.ts/Bridge.tsx read `LIGHTS_PH[shot.light ?? LOCATIONS[shot.loc].light]` and `LOOK_PH[...]`.
+  - `checkRoute(SHOTS)` must return `[]` before any stills are rendered: at least 5 places, ≤30 % each, ≤12 s per stay, no bouncing back within 3 s, at least one street and one indoor place, and at least one time-of-day change.
+  - Place changes: a whip pan, a push through a gate, door or window, or an 8 f crossfade. Always keep the background layers (blue sky, flat clouds, green hills, palms, wires, bunting, parol).
+- **Characters** (change toon.ts/cast.ts from the bridge cards):
+  - Big egg/bean head ~40 % of the height (adults ~2.5 HH, kids ~2 HH), skin #dea977-#efbc76.
+  - Outline near-black brown #281f25, ~5 px at 720 wide.
+  - Solid black hair with a scalloped edge; stubble dots in front of the ears on men; buns, pigtails with bows, long hair with grey streaks.
+  - Eyes are small black ovals, big white circles when surprised, ^ arcs when happy. Thick expressive brows. Pink blush only on kids and women.
+  - One capsule torso with no neck, wearing textured everyday clothes (striped polo, collar bow, belt with a square buckle, apron, jersey).
+  - Thin black stick limbs, mitten hands, oval feet.
+  - Lit by the scene, with real ground shadows.
+- **Colour:**
+  - Luma median ~.58, p5 ~.13, saturation median ~.52.
+  - Noon sky stays deep blue to the horizon (#1e8de4 → #3fa0f3), with very little haze.
+  - Palette: mint #53aa8c, lilac #d4a6d2, yellow #f6d178, red roofs #b13a24, red gates #9d1011, sandy ground #f3cc74, cream tiles #fee2b3.
+  - Night: navy sky, parol and string lights with HDR bloom.
+- **World ink and texture:**
+  - Thinner ink than the cards (~2 px at 540 wide, #2a2420), on silhouettes and big creases only.
+  - Painted grunge on the textures: water stains, tile patterns, hollow-block seams.
+- **Camera:**
+  - Moving most of the time (only 10-18 % of frames still): dolly-ins, lateral tracks, 10-30° orbits.
+  - Hard cuts every 1-3 s inside dialogue.
+  - Speaker MCUs at a slight low angle; two-shots at the gate or table; full-frame flat UI inserts (chat, poster, price tag) with a push.
+  - DOF medium on MCUs, none on wides and inserts.
+- **Captions:**
+  - The bridge template has no caption layer. Add a Remotion `<AbsoluteFill>` over the three.js canvas in Bridge.tsx.
+  - It shows the current word from words.json, in white bold with a thick black stroke at ~70 % height, scaled with output height / 1920.
+  - Never let a face or a UI insert sit under the caption band.
+- **Never copy the reference** cast (Jojo, Mareng Liza, the lola, the kids), its lines, or its props/jokes (Ninong ATM, GCash/QR). No real brand logos in the UI inserts.
+
+## Final look values: bridge engine baseline (after 4 verifier rounds; all in `templates/bridge/`)
 Start every new short from `templates/bridge/` (copy to `src/videos/<name>/`): the look lives in these values, the
 story lives in story.ts / build.ts layout / cast.ts roles. Opus max scores at the end: colour day 7, golden 5-6,
 lighting 5-6, ink 6, textures 5-6, characters 7, depth 6-7, composition 6-7 (from 5/3/4/5/4/7/4/6 at the start).
@@ -103,7 +154,7 @@ lighting 5-6, ink 6, textures 5-6, characters 7, depth 6-7, composition 6-7 (fro
 - **Camera** (`story.ts`): cuts on big jumps, smootherstep glides 18-40 f, every hold creeps (no static hold ≥4 f),
   flip kicks decaying over 7 f on impacts, 4-4.6° rolls, foreground props (`FOREGROUND`) in ~1/3 of shots.
 
-## Look targets (measured from the reference; see references/reports/)
+## Bridge look targets (old reference; see references/reports/; the Ninong section overrides these)
 - **Ink:**
   - World lines: about 3 px at 1080 wide, near-black #0b0a0c, nearly constant with distance. Silhouettes, depth jumps and normal creases only. No line on wall/floor joins or the horizon. Character cards are never outlined by the world ink.
   - Character ink: dark plum #201628-#2f1d28, thicker on the bottom/shadow side.
