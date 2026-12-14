@@ -107,14 +107,18 @@ Measured from `references/ninong/` (details in `references/NINONG_STYLE_BIBLE.md
   - world.ts/cast.ts/Bridge.tsx read `LIGHTS_PH[shot.light ?? LOCATIONS[shot.loc].light]` and `LOOK_PH[...]`.
   - `checkUnique(places, ledger, {region, occasion})` is the same hard check in code. `checkRoute(SHOTS)` is advice within the video (≥3 places, ≤50 % each, ≤20 s per stay, a time-of-day change).
   - Place changes: a whip pan, a push through a gate, door or window, or an 8 f crossfade. Keep the tropical background layers (blue sky, flat clouds, hills, palms, wires); the decor (parol, bunting, candles) follows the video's occasion.
-- **Characters** (change toon.ts/cast.ts from the bridge cards):
-  - Big egg/bean head ~40 % of the height (adults ~2.5 HH, kids ~2 HH), skin #dea977-#efbc76.
-  - Outline near-black brown #281f25, ~5 px at 720 wide.
+- **Characters** (replace the bridge's flat cards; see NINONG_STYLE_BIBLE.md 2, 2b, 5b):
+  - Build them as **3D toon models, not flat cards**: a capsule torso with a clothing texture (soft gradient plus a specular sheen), an egg head with swappable 2D face layers, curved near-black tube limbs, mitten hands, oval feet, and an inverted-hull outline. They turn (front, 3/4, profile), cast shadows and take the scene light.
+  - Big egg/bean head ~40 % of the height (adults ~2.5 HH, kids ~2 HH), skin #dea977-#efbc76. Outline near-black brown #281f25, ~5 px at 720 wide.
   - Solid black hair with a scalloped edge; stubble dots in front of the ears on men; buns, pigtails with bows, long hair with grey streaks.
-  - Eyes are small black ovals, big white circles when surprised, ^ arcs when happy. Thick expressive brows. Pink blush only on kids and women.
-  - One capsule torso with no neck, wearing textured everyday clothes (striped polo, collar bow, belt with a square buckle, apron, jersey).
-  - Thin black stick limbs, mitten hands, oval feet.
-  - Lit by the scene, with real ground shadows.
+  - Eyes are small black ovals, big sparkly circles when excited, ^ arcs when happy, half-lids when smug. Thick expressive brows. Pink blush only on kids and women.
+  - Textured everyday clothes: striped polo, collar bow, belt with a square buckle, apron, jersey.
+- **Character movement:**
+  - Talking mouth changes every 2-3 f. Head bob and tilt on stressed words. Expressions switch instantly on a word.
+  - A laugh tilts the head back 10-15° for 4-6 f. Blinks last 2-4 f, every 1.5-3 s.
+  - Walks: a 5-10° forward lean, lifted knees, a bouncy bob, a small arm swing, filmed in 3/4 or profile with the camera tracking.
+  - Big held gestures (arm up with a prop, hands on hips, arms out). Idle sway of 1-2 %; nobody freezes.
+  - Sparkles pop in (0 → 1.2 → 1 over 4 f) around happy faces; a sweat drop on embarrassment.
 - **Colour:**
   - Luma median ~.58, p5 ~.13, saturation median ~.52.
   - Noon sky stays deep blue to the horizon (#1e8de4 → #3fa0f3), with very little haze.
@@ -123,10 +127,13 @@ Measured from `references/ninong/` (details in `references/NINONG_STYLE_BIBLE.md
 - **World ink and texture:**
   - Thinner ink than the cards (~2 px at 540 wide, #2a2420), on silhouettes and big creases only.
   - Painted grunge on the textures: water stains, tile patterns, hollow-block seams.
-- **Camera:**
-  - Moving most of the time (only 10-18 % of frames still): dolly-ins, lateral tracks, 10-30° orbits.
-  - Hard cuts every 1-3 s inside dialogue.
-  - Speaker MCUs at a slight low angle; two-shots at the gate or table; full-frame flat UI inserts (chat, poster, price tag) with a push.
+- **Camera** (measured with feature tracking, NINONG_STYLE_BIBLE.md 5; px at 1080 wide):
+  - **No hard cuts.** Everything is continuous camera travel; place changes are 10-15 f crossfades or a fast truck past a foreground.
+  - Holds always creep in at 0.05-0.25 %/f.
+  - Moves are constant-speed glides with short ramps (in 3-6 f, out 2-4 f), lasting 10-30 f at 8-36 px/f (slow) or 60-70 px/f (fast trucks), usually a pan combined with a dolly (+1-2.7 %/f or -1.5 to -2.5 %/f).
+  - Whips at 80-130 px/f for 3-6 f. Snap zooms of +3 to +13 %/f over 2-6 f on punch words.
+  - Rolls ≤1 °/f, only during moves. A move every 1-2 s.
+  - Shots: speaker MCU at a slight low angle, two-shot at waist height, full-frame flat UI inserts with a slow push, establishing wide ~2 m up.
   - DOF medium on MCUs, none on wides and inserts.
 - **Captions:**
   - Copy `templates/ninong/Captions.tsx` and run `npm i @remotion/google-fonts`. Add `<Captions words={WORDS} />` as the last child of the root `<AbsoluteFill>` in Bridge.tsx (after the canvases and the flash), with `WORDS` imported from words.json.

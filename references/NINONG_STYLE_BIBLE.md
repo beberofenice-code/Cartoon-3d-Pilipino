@@ -54,6 +54,15 @@ the reference does. See `references/LOCATIONS.md` and `templates/ninong/location
 - **Cast mix in one short:** lead adult (30-40), comadre/kumare, lola, two or three kids, a teen. Everyone wears
   everyday Pinoy clothes, nothing costume-like.
 
+## 2b. How the characters are built (from the motion clips)
+- 3D toon models: a capsule torso (clothing texture with a soft gradient and a specular sheen), an egg-shaped head
+  with a drawn face decal, curved tube arms and legs in near-black, mitten hands and oval feet.
+- The ink outline is part of the character (inverted-hull or screen-space), thick and dark brown-black, and stays
+  constant while the character turns.
+- Faces are swapped 2D drawings (eyes, brows, mouth layers) on the head, so expressions switch instantly.
+- Hair is a 3D shell with a scalloped silhouette and painted strands that turns with the head.
+- They cast real shadows and receive the scene light.
+
 ## 3. Colour and light (measured over the 19 stills)
 - Luma median 0.58 (0.49-0.78), p5 0.13, p98 0.91. HSV saturation median 0.52: brighter and more saturated than
   the bridge (0.43-0.54 luma).
@@ -71,18 +80,51 @@ the reference does. See `references/LOCATIONS.md` and `templates/ninong/location
 - Hand-painted textures with grunge: water stains at the foot of walls, chipped paint, tile patterns, wood grain on
   benches and doors. Colours are flat but have a soft painted gradient.
 
-## 5. Camera and editing (measured on cam3 and mov_v2)
-- **Much more motion than the bridge style:** only 10-18 % of frames are still. The camera is almost always
-  drifting: slow dolly-ins on a speaker, lateral tracking past props, orbits of 10-30° around two characters.
-- **Cuts are normal here:** a hard cut every 1-3 s inside dialogue (cam3: cuts at frames 19, 87, 110). Place changes
-  use a whip pan, a push through a gate or window (bars sweeping past the lens), or an 8-frame crossfade.
-- Shot types used again and again:
-  1. Speaker MCU: head in the upper third, slight low angle, background in soft blur.
-  2. Two-shot at the gate or table, waist height.
-  3. Prop insert, full-frame: a phone chat, a poster, a red envelope, a sign. Sharp, straight to camera, with a slight push.
-  4. Establishing wide of the street or yard from ~2 m up, everything sharp.
-  5. Push through a foreground: gate bars, a table edge, a plant.
+## 5. Camera movement (measured with feature tracking on cam1-cam8, 540x960, 30 fps)
+Tool: ORB features + a similarity fit per frame pair (pan in px/frame at 540 wide, zoom in %/frame, roll in °/frame).
+- **No hard cuts.** Every apparent cut is a fast camera move: the camera travels from subject to subject.
+- **Holds still creep:** 20-40 % of frames hold, and even then the frame pushes in **0.02-0.25 %/f**
+  (typical 0.05-0.12). A dead-still frame is rare.
+- **Moves are fast, constant-speed glides with short ramps** (unlike the bridge's ease-out bursts):
+  - ramp in over 3-6 f, a plateau at constant speed, ramp out over 2-4 f;
+  - plateau speeds of 4-18 px/f (slow tracks and arcs) or 30-35 px/f (fast lateral trucks), at 540 wide;
+  - durations of 10-30 f (0.3-1 s);
+  - moves usually combine a pan with a zoom (dolly in at +1-2.7 %/f, or pull back at -1.5 to -2.5 %/f), so they read
+    as 3D camera moves through the set, not 2D pans.
+- **Whips:** 40-65 px/f for 3-6 f, or up to ~27 f for a long traverse that carries you to the next subject.
+- **Snap zooms:** single punches of +3 to +13 %/f over 2-6 f on a reaction or punch word (cam7 frame 72: +13 %/f).
+- **Rolls are small:** p90 0.1-1.0 °/f, only during moves. No hand-held float, no shake.
+- **Rhythm:** a move every 1-2 s. A typical 4 s clip = hold-creep 0.6 s → glide 0.8 s → hold-creep 1.2 s → glide 0.8 s.
+- **Place changes:** crossfade dissolves of ~10-15 f (porch → night yard, street → night), or a fast truck past
+  a foreground (gate bars, a wall edge) into the next set.
+- **Shot types:** speaker MCU (head in the upper third, slight low angle); two-shot at waist height; full-frame
+  flat UI insert (phone chat, poster, sign) pushed in slowly; establishing wide ~2 m up; push through a foreground.
 - DOF: medium on MCUs (background still readable), none on wides and inserts.
+
+At 1080 wide, double the px values: creep the same in %, glides 8-36 px/f (slow) or 60-70 px/f (fast trucks),
+whips 80-130 px/f.
+
+## 5b. Character movement (frame-by-frame on mov_v1, mov_v2, sup_v1, main_v1)
+- **The characters turn.** They have front, 3/4 and profile views, and head turns happen over ~4 frames, with the
+  hair, stubble dots and face moving across the head. Bodies show 3D cylinder shading with a soft specular sheen on
+  the clothes. They are built like **3D toon models** (a capsule torso, an egg head, tube limbs) with drawn faces and
+  clothing textures, not flat cards. See section 2b.
+- **Walking:** a bouncy forward lean of ~5-10°, knees lifted, short steps, small arm swing, a body bob of a few
+  percent of the height. Seen in 3/4 and profile. Walks happen along the set while the camera tracks along with them.
+- **Talking:** the mouth changes shape every **2-3 frames** (10-15 shapes/s) while speaking: open "a", small "o",
+  flat grin, closed. The head bobs and tilts a few degrees on stressed words. Between lines the mouth closes into the
+  expression's resting shape.
+- **Expressions switch instantly on a word** (no in-between): resting dots → huge sparkling eyes with an open
+  laugh, sleepy half-lids for smug, ^ ^ for content. A **laugh** tilts the head back 10-15° with the eyes closed for
+  4-6 f, then snaps forward.
+- **Blinks:** 2-4 f, every 1.5-3 s; extra blinks on beats.
+- **Gestures:** big and held: an arm straight up holding a prop (the prop shakes slightly), hands on hips, a hand on
+  the chest, both arms out ("Ay!"), a finger point. Arms are curved tubes that bend smoothly, never jointed sticks.
+- **Idle:** a gentle sway or breathing bob (~1-2 %), a weight shift; nobody freezes.
+- **Group staging:** characters stand in a loose line facing the camera at 3/4. Reactions (wide eyes, sweat drop)
+  happen on the listener while the speaker talks.
+- **Effects tied to acting:** four-point sparkles pop in and twinkle (scale 0 → 1.2 → 1 over ~4 f) around a happy
+  face; a sweat drop slides down on embarrassment.
 
 ## 6. Captions and language
 - **Language: Filipino (Tagalog) or Taglish**, the everyday way people speak ("Ninooong!", "Pare", "Mare", "Ay",
@@ -98,7 +140,7 @@ the reference does. See `references/LOCATIONS.md` and `templates/ninong/location
   - One word per card. A short particle (ni, si, ang, na, sa, ng, po, oo...) shares a card with the next word:
     at most 2 words.
   - Hard swaps on each word: no pop, fade or bounce. The card holds until the next one starts.
-  - The clips in `references/ninong/vid/` are clean plates with no captions; the stills show the captions.
+  - Checked frame by frame in sup_v1 ("Merry" → "Christmas!"): the swap happens in a single frame, and the caption does not move while the camera moves.
 - Narration is third-person storytelling with short in-character dialogue lines; time stamps are spoken
   ("Alas-siyete ng umaga", "Kinagabihan").
 

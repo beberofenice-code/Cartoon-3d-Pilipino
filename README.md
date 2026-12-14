@@ -15,6 +15,7 @@ The engine was proven on **The Bridge That Fell for a Song**, a 67 s short about
 | `references/NINONG_STYLE_BIBLE.md` | **Current look:** the Pinoy barangay style measured from the Ninong references |
 | `references/LOCATIONS.md` | The new-places-every-video rule and the 40-place catalogue |
 | `LEDGER.json` | Every finished video and the places it used (new videos can't reuse them) |
+| `templates/scripts/camera_motion.py` | Measures camera pan, zoom, roll and holds in a clip, to compare your renders with the reference |
 | `templates/scripts/ledger.py` | `free` / `check` / `add`: checks a new video's places against the ledger, and registers the video when it's done |
 | `templates/ninong/Captions.tsx` | Captions matching the reference: Inter Black at 110 %, white, black outline + shadow, baseline at 71.5 % |
 | `references/ninong/` | 19 reference stills, 16 reference clips, and contact sheets |
