@@ -12,8 +12,10 @@ import { frame as framing, checkCam, type Cam, type CamReport } from "./camera_p
 import { timeline, stageShot, directCamera, actorState, shotAt, type Story, type StoryWord, type Timeline, type Staged } from "./director";
 import type { CamPlan } from "./camera_ph";
 
-type Place = { key: string; set: BuiltSet; scene: THREE.Scene; chars: Map<string, Character>; litFor: number; comp: Map<THREE.WebGLRenderer, EffectComposer> };
-type View = { r: THREE.WebGLRenderer; cam: THREE.PerspectiveCamera; canvas: HTMLCanvasElement };
+type Place = { key: string; set: BuiltSet; scene: THREE.Scene; chars: Map<string, Character>; litFor: number };
+// one composer per canvas, shared by every place (the scene is swapped in before each render): GPU memory stays
+// flat however many places the video visits
+type View = { r: THREE.WebGLRenderer; cam: THREE.PerspectiveCamera; canvas: HTMLCanvasElement; comp?: EffectComposer; rp?: RenderPass; ink?: InkPass };
 
 export class NinongEngine {
   readonly tl: Timeline;
@@ -60,35 +62,40 @@ export class NinongEngine {
     if (p) return p;
     const set = buildSet(loc, { occasion: this.story.occasion, light, seed: 1 + this.places.size });
     const scene = new THREE.Scene(); scene.add(set.root);
-    p = { key, set, scene, chars: new Map(), litFor: -1, comp: new Map() };
+    p = { key, set, scene, chars: new Map(), litFor: -1 };
     this.places.set(key, p);
     return p;
   }
 
   /** raycast from the look point toward the camera against the set (layer 0 only: sky, bunting, people excluded) */
   private clearance(p: Place) {
-    const rc = new THREE.Raycaster(); p.set.root.updateMatrixWorld(true);
+    const rc = new THREE.Raycaster(); rc.layers.enableAll(); p.set.root.updateMatrixWorld(true);
+    // everything in the set counts (walls, roofs, props, bunting and lights on the NOINK layer) except the sky dome,
+    // clouds and hills (anything bigger than 60 m across)
+    const solid: THREE.Object3D[] = [];
+    p.set.root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry) return; m.geometry.computeBoundingSphere(); if (m.geometry.boundingSphere!.radius * Math.max(m.scale.x, m.scale.y, m.scale.z) < 30) solid.push(m); });
     const o = new THREE.Vector3(), d = new THREE.Vector3();
     return (look: [number, number, number], pos: [number, number, number]) => {
       o.set(...look); d.set(pos[0] - look[0], pos[1] - look[1], pos[2] - look[2]);
       const L = d.length(); rc.set(o, d.normalize()); rc.far = L + 0.4;
-      const hit = rc.intersectObject(p.set.root, true).find((h) => (h.object as THREE.Mesh).isMesh && h.distance > 0.5);
+      const hit = rc.intersectObjects(solid, false).find((h) => h.distance > 0.5);
       return hit ? hit.distance : Infinity;
     };
   }
 
   private composer(p: Place, v: View) {
-    let c = p.comp.get(v.r);
-    if (c) return c;
-    const px = this.H / 1920;                                     // pixel sizes are specified at 1080x1920
-    c = new EffectComposer(v.r, { frameBufferType: THREE.HalfFloatType, multisampling: 4 });
-    c.addPass(new RenderPass(p.scene, v.cam));
-    c.addPass(new InkPass(p.scene, v.cam, { color: "#2a2420", widthNear: 8.0 * px, widthFar: 4.8 * px, depthLo: 0.01, depthHi: 0.03 }));
-    const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.45, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, radius: 0.6 });
-    c.addPass(new EffectPass(v.cam, bloom, new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL })));
-    c.setSize(this.W, this.H, false);
-    p.comp.set(v.r, c);
-    return c;
+    if (!v.comp) {
+      const px = this.H / 1920;                                   // pixel sizes are specified at 1080x1920
+      v.comp = new EffectComposer(v.r, { frameBufferType: THREE.HalfFloatType, multisampling: 4 });
+      v.rp = new RenderPass(p.scene, v.cam); v.comp.addPass(v.rp);
+      v.ink = new InkPass(p.scene, v.cam, { color: "#2a2420", widthNear: 8.0 * px, widthFar: 4.8 * px, depthLo: 0.01, depthHi: 0.03 }); v.comp.addPass(v.ink);
+      const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.45, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, radius: 0.6 });
+      v.comp.addPass(new EffectPass(v.cam, bloom, new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL })));
+      v.comp.setSize(this.W, this.H, false);
+    }
+    v.rp!.mainScene = p.scene;
+    (v.ink as unknown as { world: THREE.Scene }).world = p.scene;
+    return v.comp;
   }
 
   private char(p: Place, who: string) {
@@ -114,12 +121,11 @@ export class NinongEngine {
     this.composer(p, v).render();
   }
 
-  /** free the GPU buffers of places that are not on screen (each place keeps a composer per view otherwise) */
+  /** drop the shadow maps of places that are not on screen */
   private trim(keep: string[]) {
     for (const p of this.places.values()) {
-      if (keep.includes(p.key)) continue;
-      for (const c of p.comp.values()) c.dispose();
-      p.comp.clear(); p.litFor = -1;
+      if (keep.includes(p.key) || p.litFor < 0) continue;
+      p.litFor = -1;
       p.scene.children.filter((o) => o.userData.phLight).forEach((o) => { p.scene.remove(o); (o as THREE.DirectionalLight).shadow?.map?.dispose(); });
     }
   }
