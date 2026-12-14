@@ -17,6 +17,9 @@ The engine was proven on **The Bridge That Fell for a Song**, a 67 s short about
 | `LEDGER.json` | Every finished video and the places it used (new videos can't reuse them) |
 | `templates/scripts/camera_motion.py` | Measures camera pan, zoom, roll and holds in a clip, to compare your renders with the reference |
 | `templates/scripts/ledger.py` | `free` / `check` / `add`: checks a new video's places against the ledger, and registers the video when it's done |
+| `templates/ninong/character.ts` | 3D toon characters like the reference: they turn, walk, talk (12 mouth shapes/s), blink, gesture, with 10 expressions and sparkle/sweat effects |
+| `templates/ninong/preview/` | Headless test renders of the characters (lineup, turnaround, expressions, walk, motion test) |
+| `references/ninong/ours/` | Our character test renders and a side-by-side with the reference |
 | `templates/ninong/Captions.tsx` | Captions matching the reference: Inter Black at 110 %, white, black outline + shadow, baseline at 71.5 % |
 | `references/ninong/` | 19 reference stills, 16 reference clips, and contact sheets |
 | `templates/ninong/locations.ts` | 40 location presets, `checkUnique()` (new places every video) and `checkRoute()` (moving around inside a video) |

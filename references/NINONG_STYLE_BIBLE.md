@@ -55,6 +55,7 @@ the reference does. See `references/LOCATIONS.md` and `templates/ninong/location
   everyday Pinoy clothes, nothing costume-like.
 
 ## 2b. How the characters are built (from the motion clips)
+Implemented in `templates/ninong/character.ts`; test renders are in `references/ninong/ours/`.
 - 3D toon models: a capsule torso (clothing texture with a soft gradient and a specular sheen), an egg-shaped head
   with a drawn face decal, curved tube arms and legs in near-black, mitten hands and oval feet.
 - The ink outline is part of the character (inverted-hull or screen-space), thick and dark brown-black, and stays
