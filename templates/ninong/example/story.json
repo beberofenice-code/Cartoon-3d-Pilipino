@@ -1,0 +1,69 @@
+{
+  "title": "Ako Na ang Bahala sa Lechon",
+  "region": "Batangas town",
+  "occasion": "Piyesta",
+  "voice": null,
+  "cast": [
+    "- Tito Boyet | tito, mataba, stubble, striped polo, dilaw | 50 | m",
+    "- Tita Nora | kusinera ng karinderya, nakapusod, asawa ni Boyet | 47 | f",
+    "- Aling Cora | tindera ng sari-sari, salamin, kulot, nunal | 58 | f",
+    "- Mang Ador | barbero, bigote, payat | 60 | m",
+    "- Mang Lito | tricycle driver, sumbrero, bimpo, moreno | 45 | m",
+    "- Jun | tambay, jersey, asul | 17 | m",
+    "- Paolo | tambay, jersey, pula, spiky | 16 | m",
+    "- Bong | tambay, jersey, dilaw, kulot, mataba | 17 | m",
+    "- Lechonero | vendor, lechonero, straw hat | 40 | m"
+  ],
+  "shots": [
+    { "loc": "barberya", "light": "interior", "who": ["Tito Boyet", "Mang Ador"],
+      "lines": [
+        { "who": "narrator", "text": "Alas-sais ng umaga, habang nagpapagupit, nag-post si Tito Boyet sa group chat ng barangay:" },
+        { "who": "Tito Boyet", "text": "Ako na ang bahala sa lechon!", "expr": "excited", "gesture": "armUp", "punch": "lechon!", "react": { "Mang Ador": "surprised" } }
+      ] },
+    { "loc": "karinderya", "light": "interior", "who": ["Tita Nora", "Tito Boyet"],
+      "lines": [
+        { "who": "narrator", "text": "Sa karinderya nila, si Tita Nora, nakatitig lang sa kaldero.", "react": { "Tita Nora": "worried" } },
+        { "who": "Tita Nora", "text": "Boyet... wala tayong baboy.", "expr": "annoyed", "gesture": "hips", "react": { "Tito Boyet": "worried" }, "fx": { "sweat": ["Tito Boyet"] } }
+      ] },
+    { "loc": "tricycle_terminal", "light": "noon", "who": ["Tito Boyet", "Mang Lito"],
+      "walk": { "who": "Tito Boyet", "from": 2, "to": 0 },
+      "lines": [
+        { "who": "narrator", "text": "Pero si Tito Boyet, sakay agad ng tricycle, naka-tsinelas pa, hawak ang huling limang daan sa pitaka.", "react": { "Tito Boyet": "happy" } }
+      ] },
+    { "loc": "sari_sari", "light": "noon", "who": ["Aling Cora", "Tito Boyet"],
+      "lines": [
+        { "who": "narrator", "text": "Sa tindahan ni Aling Cora:" },
+        { "who": "Tito Boyet", "text": "May lechon po kayo?", "expr": "happy", "gesture": "point" },
+        { "who": "Aling Cora", "text": "Iho, chicharon lang ang meron ako.", "expr": "smug", "gesture": "shrug", "react": { "Tito Boyet": "sad" } }
+      ] },
+    { "loc": "palengke", "light": "interior", "who": ["Lechonero", "Tito Boyet"],
+      "lines": [
+        { "who": "narrator", "text": "Sa palengke, ang buong lechon: walong libo.", "punch": "libo.", "react": { "Tito Boyet": "surprised", "Lechonero": "smug" } },
+        { "who": "narrator", "text": "Muntik nang mahimatay si Tito Boyet sa timbangan.", "react": { "Tito Boyet": "worried" }, "fx": { "sweat": ["Tito Boyet"] } }
+      ] },
+    { "loc": "basketball", "light": "afternoon", "who": ["Jun", "Tito Boyet", "Paolo", "Bong"],
+      "lines": [
+        { "who": "narrator", "text": "Pauwi, hinamon siya ng mga tambay sa court:", "react": { "Paolo": "smug", "Bong": "smug" } },
+        { "who": "Jun", "text": "Tito, isang shoot lang. Pag pumasok, kami ang bibili ng lechon.", "expr": "smug", "gesture": "point", "react": { "Tito Boyet": "worried" } }
+      ] },
+    { "loc": "basketball", "light": "afternoon", "who": ["Jun", "Tito Boyet", "Paolo", "Bong"],
+      "lines": [
+        { "who": "narrator", "text": "Si Tito Boyet, hindi pa nakaka-shoot mula 1998. Pumikit siya...", "react": { "Tito Boyet": "sleepy" } },
+        { "who": "narrator", "text": "at pumasok!", "punch": "pumasok!", "react": { "Tito Boyet": "excited", "Jun": "surprised", "Paolo": "surprised", "Bong": "surprised" }, "fx": { "sparkle": ["Tito Boyet"] } }
+      ] },
+    { "loc": "piyesta_kalye", "light": "golden", "who": ["Jun", "Paolo", "Bong", "Tito Boyet"],
+      "lines": [
+        { "who": "narrator", "text": "Kinahapunan, dumating ang pinakamalaking lechon sa piyesta, buhat ng tatlong tambay.", "react": { "Tito Boyet": "excited", "Jun": "happy", "Paolo": "happy", "Bong": "happy" } }
+      ] },
+    { "loc": "covered_court", "light": "night", "who": ["Tito Boyet", "Tita Nora", "Jun", "Bong"],
+      "lines": [
+        { "who": "narrator", "text": "Kinagabihan, sa programa sa covered court, limang minuto lang, ubos ang lechon.", "punch": "ubos", "react": { "Tito Boyet": "surprised", "Tita Nora": "annoyed" } },
+        { "who": "narrator", "text": "Kinain ng tatlong tambay na bumili nito.", "react": { "Jun": "laugh", "Bong": "laugh", "Tito Boyet": "sad" } }
+      ] },
+    { "loc": "barberya", "light": "interior", "who": ["Tito Boyet", "Mang Ador"],
+      "lines": [
+        { "who": "narrator", "text": "Kinabukasan, sa barberya, nag-post ulit si Tito Boyet:" },
+        { "who": "Tito Boyet", "text": "Next year, si Nora na ang bahala.", "expr": "smug", "gesture": "chest", "react": { "Mang Ador": "laugh" } }
+      ] }
+  ]
+}

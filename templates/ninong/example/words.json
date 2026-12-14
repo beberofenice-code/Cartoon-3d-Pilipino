@@ -1,0 +1,1258 @@
+[
+{
+"w": "Alas-sais",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 0.35,
+"e": 0.694
+},
+{
+"w": "ng",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 0.724,
+"e": 0.921
+},
+{
+"w": "umaga,",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 0.938,
+"e": 1.209
+},
+{
+"w": "habang",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 1.412,
+"e": 1.707
+},
+{
+"w": "nagpapagupit,",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 1.733,
+"e": 2.125
+},
+{
+"w": "nag-post",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 2.339,
+"e": 2.659
+},
+{
+"w": "si",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 2.686,
+"e": 2.884
+},
+{
+"w": "Tito",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 2.901,
+"e": 3.147
+},
+{
+"w": "Boyet",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 3.169,
+"e": 3.439
+},
+{
+"w": "sa",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 3.463,
+"e": 3.66
+},
+{
+"w": "group",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 3.678,
+"e": 3.948
+},
+{
+"w": "chat",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 3.972,
+"e": 4.218
+},
+{
+"w": "ng",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 4.239,
+"e": 4.437
+},
+{
+"w": "barangay:",
+"shot": 0,
+"line": 0,
+"who": "narrator",
+"s": 4.454,
+"e": 4.798
+},
+{
+"w": "Ako",
+"shot": 0,
+"line": 1,
+"who": "Tito Boyet",
+"s": 5.128,
+"e": 5.371
+},
+{
+"w": "na",
+"shot": 0,
+"line": 1,
+"who": "Tito Boyet",
+"s": 5.392,
+"e": 5.609
+},
+{
+"w": "ang",
+"shot": 0,
+"line": 1,
+"who": "Tito Boyet",
+"s": 5.628,
+"e": 5.871
+},
+{
+"w": "bahala",
+"shot": 0,
+"line": 1,
+"who": "Tito Boyet",
+"s": 5.892,
+"e": 6.216
+},
+{
+"w": "sa",
+"shot": 0,
+"line": 1,
+"who": "Tito Boyet",
+"s": 6.244,
+"e": 6.46
+},
+{
+"w": "lechon!",
+"shot": 0,
+"line": 1,
+"who": "Tito Boyet",
+"s": 6.479,
+"e": 6.803
+},
+{
+"w": "Sa",
+"shot": 1,
+"line": 0,
+"who": "narrator",
+"s": 7.381,
+"e": 7.578
+},
+{
+"w": "karinderya",
+"shot": 1,
+"line": 0,
+"who": "narrator",
+"s": 7.596,
+"e": 7.988
+},
+{
+"w": "nila,",
+"shot": 1,
+"line": 0,
+"who": "narrator",
+"s": 8.022,
+"e": 8.268
+},
+{
+"w": "si",
+"shot": 1,
+"line": 0,
+"who": "narrator",
+"s": 8.47,
+"e": 8.667
+},
+{
+"w": "Tita",
+"shot": 1,
+"line": 0,
+"who": "narrator",
+"s": 8.684,
+"e": 8.931
+},
+{
+"w": "Nora,",
+"shot": 1,
+"line": 0,
+"who": "narrator",
+"s": 8.952,
+"e": 9.198
+},
+{
+"w": "nakatitig",
+"shot": 1,
+"line": 0,
+"who": "narrator",
+"s": 9.4,
+"e": 9.768
+},
+{
+"w": "lang",
+"shot": 1,
+"line": 0,
+"who": "narrator",
+"s": 9.8,
+"e": 10.046
+},
+{
+"w": "sa",
+"shot": 1,
+"line": 0,
+"who": "narrator",
+"s": 10.067,
+"e": 10.265
+},
+{
+"w": "kaldero.",
+"shot": 1,
+"line": 0,
+"who": "narrator",
+"s": 10.282,
+"e": 10.601
+},
+{
+"w": "Boyet...",
+"shot": 1,
+"line": 1,
+"who": "Tita Nora",
+"s": 10.929,
+"e": 11.226
+},
+{
+"w": "wala",
+"shot": 1,
+"line": 1,
+"who": "Tita Nora",
+"s": 11.552,
+"e": 11.822
+},
+{
+"w": "tayong",
+"shot": 1,
+"line": 1,
+"who": "Tita Nora",
+"s": 11.845,
+"e": 12.169
+},
+{
+"w": "baboy.",
+"shot": 1,
+"line": 1,
+"who": "Tita Nora",
+"s": 12.197,
+"e": 12.494
+},
+{
+"w": "Pero",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 13.069,
+"e": 13.316
+},
+{
+"w": "si",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 13.337,
+"e": 13.535
+},
+{
+"w": "Tito",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 13.552,
+"e": 13.798
+},
+{
+"w": "Boyet,",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 13.819,
+"e": 14.09
+},
+{
+"w": "sakay",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 14.294,
+"e": 14.564
+},
+{
+"w": "agad",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 14.588,
+"e": 14.834
+},
+{
+"w": "ng",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 14.855,
+"e": 15.053
+},
+{
+"w": "tricycle,",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 15.07,
+"e": 15.414
+},
+{
+"w": "naka-tsinelas",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 15.624,
+"e": 16.016
+},
+{
+"w": "pa,",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 16.05,
+"e": 16.248
+},
+{
+"w": "hawak",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 16.445,
+"e": 16.715
+},
+{
+"w": "ang",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 16.739,
+"e": 16.961
+},
+{
+"w": "huling",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 16.98,
+"e": 17.275
+},
+{
+"w": "limang",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 17.301,
+"e": 17.596
+},
+{
+"w": "daan",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 17.621,
+"e": 17.867
+},
+{
+"w": "sa",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 17.889,
+"e": 18.086
+},
+{
+"w": "pitaka.",
+"shot": 2,
+"line": 0,
+"who": "narrator",
+"s": 18.104,
+"e": 18.398
+},
+{
+"w": "Sa",
+"shot": 3,
+"line": 0,
+"who": "narrator",
+"s": 18.974,
+"e": 19.172
+},
+{
+"w": "tindahan",
+"shot": 3,
+"line": 0,
+"who": "narrator",
+"s": 19.189,
+"e": 19.532
+},
+{
+"w": "ni",
+"shot": 3,
+"line": 0,
+"who": "narrator",
+"s": 19.562,
+"e": 19.76
+},
+{
+"w": "Aling",
+"shot": 3,
+"line": 0,
+"who": "narrator",
+"s": 19.777,
+"e": 20.048
+},
+{
+"w": "Cora:",
+"shot": 3,
+"line": 0,
+"who": "narrator",
+"s": 20.071,
+"e": 20.317
+},
+{
+"w": "May",
+"shot": 3,
+"line": 1,
+"who": "Tito Boyet",
+"s": 20.639,
+"e": 20.882
+},
+{
+"w": "lechon",
+"shot": 3,
+"line": 1,
+"who": "Tito Boyet",
+"s": 20.903,
+"e": 21.227
+},
+{
+"w": "po",
+"shot": 3,
+"line": 1,
+"who": "Tito Boyet",
+"s": 21.255,
+"e": 21.472
+},
+{
+"w": "kayo?",
+"shot": 3,
+"line": 1,
+"who": "Tito Boyet",
+"s": 21.49,
+"e": 21.761
+},
+{
+"w": "Iho,",
+"shot": 3,
+"line": 2,
+"who": "Aling Cora",
+"s": 22.084,
+"e": 22.327
+},
+{
+"w": "chicharon",
+"shot": 3,
+"line": 2,
+"who": "Aling Cora",
+"s": 22.529,
+"e": 22.932
+},
+{
+"w": "lang",
+"shot": 3,
+"line": 2,
+"who": "Aling Cora",
+"s": 22.967,
+"e": 23.237
+},
+{
+"w": "ang",
+"shot": 3,
+"line": 2,
+"who": "Aling Cora",
+"s": 23.261,
+"e": 23.504
+},
+{
+"w": "meron",
+"shot": 3,
+"line": 2,
+"who": "Aling Cora",
+"s": 23.525,
+"e": 23.822
+},
+{
+"w": "ako.",
+"shot": 3,
+"line": 2,
+"who": "Aling Cora",
+"s": 23.848,
+"e": 24.091
+},
+{
+"w": "Sa",
+"shot": 4,
+"line": 0,
+"who": "narrator",
+"s": 24.662,
+"e": 24.86
+},
+{
+"w": "palengke,",
+"shot": 4,
+"line": 0,
+"who": "narrator",
+"s": 24.877,
+"e": 25.221
+},
+{
+"w": "ang",
+"shot": 4,
+"line": 0,
+"who": "narrator",
+"s": 25.431,
+"e": 25.653
+},
+{
+"w": "buong",
+"shot": 4,
+"line": 0,
+"who": "narrator",
+"s": 25.672,
+"e": 25.942
+},
+{
+"w": "lechon:",
+"shot": 4,
+"line": 0,
+"who": "narrator",
+"s": 25.966,
+"e": 26.261
+},
+{
+"w": "walong",
+"shot": 4,
+"line": 0,
+"who": "narrator",
+"s": 26.467,
+"e": 26.761
+},
+{
+"w": "libo.",
+"shot": 4,
+"line": 0,
+"who": "narrator",
+"s": 26.787,
+"e": 27.033
+},
+{
+"w": "Muntik",
+"shot": 4,
+"line": 1,
+"who": "narrator",
+"s": 27.355,
+"e": 27.65
+},
+{
+"w": "nang",
+"shot": 4,
+"line": 1,
+"who": "narrator",
+"s": 27.675,
+"e": 27.922
+},
+{
+"w": "mahimatay",
+"shot": 4,
+"line": 1,
+"who": "narrator",
+"s": 27.943,
+"e": 28.311
+},
+{
+"w": "si",
+"shot": 4,
+"line": 1,
+"who": "narrator",
+"s": 28.343,
+"e": 28.541
+},
+{
+"w": "Tito",
+"shot": 4,
+"line": 1,
+"who": "narrator",
+"s": 28.558,
+"e": 28.804
+},
+{
+"w": "Boyet",
+"shot": 4,
+"line": 1,
+"who": "narrator",
+"s": 28.825,
+"e": 29.096
+},
+{
+"w": "sa",
+"shot": 4,
+"line": 1,
+"who": "narrator",
+"s": 29.119,
+"e": 29.317
+},
+{
+"w": "timbangan.",
+"shot": 4,
+"line": 1,
+"who": "narrator",
+"s": 29.334,
+"e": 29.702
+},
+{
+"w": "Pauwi,",
+"shot": 5,
+"line": 0,
+"who": "narrator",
+"s": 30.284,
+"e": 30.555
+},
+{
+"w": "hinamon",
+"shot": 5,
+"line": 0,
+"who": "narrator",
+"s": 30.758,
+"e": 31.078
+},
+{
+"w": "siya",
+"shot": 5,
+"line": 0,
+"who": "narrator",
+"s": 31.105,
+"e": 31.352
+},
+{
+"w": "ng",
+"shot": 5,
+"line": 0,
+"who": "narrator",
+"s": 31.373,
+"e": 31.571
+},
+{
+"w": "mga",
+"shot": 5,
+"line": 0,
+"who": "narrator",
+"s": 31.588,
+"e": 31.81
+},
+{
+"w": "tambay",
+"shot": 5,
+"line": 0,
+"who": "narrator",
+"s": 31.829,
+"e": 32.124
+},
+{
+"w": "sa",
+"shot": 5,
+"line": 0,
+"who": "narrator",
+"s": 32.149,
+"e": 32.347
+},
+{
+"w": "court:",
+"shot": 5,
+"line": 0,
+"who": "narrator",
+"s": 32.364,
+"e": 32.635
+},
+{
+"w": "Tito,",
+"shot": 5,
+"line": 1,
+"who": "Jun",
+"s": 32.958,
+"e": 33.228
+},
+{
+"w": "isang",
+"shot": 5,
+"line": 1,
+"who": "Jun",
+"s": 33.432,
+"e": 33.729
+},
+{
+"w": "shoot",
+"shot": 5,
+"line": 1,
+"who": "Jun",
+"s": 33.754,
+"e": 34.051
+},
+{
+"w": "lang.",
+"shot": 5,
+"line": 1,
+"who": "Jun",
+"s": 34.077,
+"e": 34.347
+},
+{
+"w": "Pag",
+"shot": 5,
+"line": 1,
+"who": "Jun",
+"s": 34.671,
+"e": 34.914
+},
+{
+"w": "pumasok,",
+"shot": 5,
+"line": 1,
+"who": "Jun",
+"s": 34.935,
+"e": 35.285
+},
+{
+"w": "kami",
+"shot": 5,
+"line": 1,
+"who": "Jun",
+"s": 35.496,
+"e": 35.766
+},
+{
+"w": "ang",
+"shot": 5,
+"line": 1,
+"who": "Jun",
+"s": 35.789,
+"e": 36.033
+},
+{
+"w": "bibili",
+"shot": 5,
+"line": 1,
+"who": "Jun",
+"s": 36.054,
+"e": 36.377
+},
+{
+"w": "ng",
+"shot": 5,
+"line": 1,
+"who": "Jun",
+"s": 36.405,
+"e": 36.622
+},
+{
+"w": "lechon.",
+"shot": 5,
+"line": 1,
+"who": "Jun",
+"s": 36.641,
+"e": 36.964
+},
+{
+"w": "Si",
+"shot": 6,
+"line": 0,
+"who": "narrator",
+"s": 37.542,
+"e": 37.74
+},
+{
+"w": "Tito",
+"shot": 6,
+"line": 0,
+"who": "narrator",
+"s": 37.757,
+"e": 38.003
+},
+{
+"w": "Boyet,",
+"shot": 6,
+"line": 0,
+"who": "narrator",
+"s": 38.025,
+"e": 38.295
+},
+{
+"w": "hindi",
+"shot": 6,
+"line": 0,
+"who": "narrator",
+"s": 38.499,
+"e": 38.77
+},
+{
+"w": "pa",
+"shot": 6,
+"line": 0,
+"who": "narrator",
+"s": 38.793,
+"e": 38.991
+},
+{
+"w": "nakaka-shoot",
+"shot": 6,
+"line": 0,
+"who": "narrator",
+"s": 39.008,
+"e": 39.4
+},
+{
+"w": "mula",
+"shot": 6,
+"line": 0,
+"who": "narrator",
+"s": 39.434,
+"e": 39.68
+},
+{
+"w": "1998.",
+"shot": 6,
+"line": 0,
+"who": "narrator",
+"s": 39.702,
+"e": 39.948
+},
+{
+"w": "Pumikit",
+"shot": 6,
+"line": 0,
+"who": "narrator",
+"s": 40.27,
+"e": 40.589
+},
+{
+"w": "siya...",
+"shot": 6,
+"line": 0,
+"who": "narrator",
+"s": 40.617,
+"e": 40.863
+},
+{
+"w": "at",
+"shot": 6,
+"line": 1,
+"who": "narrator",
+"s": 41.184,
+"e": 41.382
+},
+{
+"w": "pumasok!",
+"shot": 6,
+"line": 1,
+"who": "narrator",
+"s": 41.399,
+"e": 41.718
+},
+{
+"w": "Kinahapunan,",
+"shot": 7,
+"line": 0,
+"who": "narrator",
+"s": 42.296,
+"e": 42.688
+},
+{
+"w": "dumating",
+"shot": 7,
+"line": 0,
+"who": "narrator",
+"s": 42.902,
+"e": 43.246
+},
+{
+"w": "ang",
+"shot": 7,
+"line": 0,
+"who": "narrator",
+"s": 43.276,
+"e": 43.498
+},
+{
+"w": "pinakamalaking",
+"shot": 7,
+"line": 0,
+"who": "narrator",
+"s": 43.517,
+"e": 43.91
+},
+{
+"w": "lechon",
+"shot": 7,
+"line": 0,
+"who": "narrator",
+"s": 43.944,
+"e": 44.239
+},
+{
+"w": "sa",
+"shot": 7,
+"line": 0,
+"who": "narrator",
+"s": 44.264,
+"e": 44.462
+},
+{
+"w": "piyesta,",
+"shot": 7,
+"line": 0,
+"who": "narrator",
+"s": 44.479,
+"e": 44.798
+},
+{
+"w": "buhat",
+"shot": 7,
+"line": 0,
+"who": "narrator",
+"s": 45.006,
+"e": 45.277
+},
+{
+"w": "ng",
+"shot": 7,
+"line": 0,
+"who": "narrator",
+"s": 45.3,
+"e": 45.498
+},
+{
+"w": "tatlong",
+"shot": 7,
+"line": 0,
+"who": "narrator",
+"s": 45.515,
+"e": 45.834
+},
+{
+"w": "tambay.",
+"shot": 7,
+"line": 0,
+"who": "narrator",
+"s": 45.862,
+"e": 46.157
+},
+{
+"w": "Kinagabihan,",
+"shot": 8,
+"line": 0,
+"who": "narrator",
+"s": 46.732,
+"e": 47.125
+},
+{
+"w": "sa",
+"shot": 8,
+"line": 0,
+"who": "narrator",
+"s": 47.339,
+"e": 47.536
+},
+{
+"w": "programa",
+"shot": 8,
+"line": 0,
+"who": "narrator",
+"s": 47.554,
+"e": 47.897
+},
+{
+"w": "sa",
+"shot": 8,
+"line": 0,
+"who": "narrator",
+"s": 47.927,
+"e": 48.125
+},
+{
+"w": "covered",
+"shot": 8,
+"line": 0,
+"who": "narrator",
+"s": 48.142,
+"e": 48.461
+},
+{
+"w": "court,",
+"shot": 8,
+"line": 0,
+"who": "narrator",
+"s": 48.489,
+"e": 48.76
+},
+{
+"w": "limang",
+"shot": 8,
+"line": 0,
+"who": "narrator",
+"s": 48.963,
+"e": 49.258
+},
+{
+"w": "minuto",
+"shot": 8,
+"line": 0,
+"who": "narrator",
+"s": 49.284,
+"e": 49.579
+},
+{
+"w": "lang,",
+"shot": 8,
+"line": 0,
+"who": "narrator",
+"s": 49.604,
+"e": 49.85
+},
+{
+"w": "ubos",
+"shot": 8,
+"line": 0,
+"who": "narrator",
+"s": 50.052,
+"e": 50.298
+},
+{
+"w": "ang",
+"shot": 8,
+"line": 0,
+"who": "narrator",
+"s": 50.32,
+"e": 50.541
+},
+{
+"w": "lechon.",
+"shot": 8,
+"line": 0,
+"who": "narrator",
+"s": 50.561,
+"e": 50.856
+},
+{
+"w": "Kinain",
+"shot": 8,
+"line": 1,
+"who": "narrator",
+"s": 51.181,
+"e": 51.476
+},
+{
+"w": "ng",
+"shot": 8,
+"line": 1,
+"who": "narrator",
+"s": 51.502,
+"e": 51.699
+},
+{
+"w": "tatlong",
+"shot": 8,
+"line": 1,
+"who": "narrator",
+"s": 51.717,
+"e": 52.036
+},
+{
+"w": "tambay",
+"shot": 8,
+"line": 1,
+"who": "narrator",
+"s": 52.064,
+"e": 52.359
+},
+{
+"w": "na",
+"shot": 8,
+"line": 1,
+"who": "narrator",
+"s": 52.384,
+"e": 52.582
+},
+{
+"w": "bumili",
+"shot": 8,
+"line": 1,
+"who": "narrator",
+"s": 52.599,
+"e": 52.894
+},
+{
+"w": "nito.",
+"shot": 8,
+"line": 1,
+"who": "narrator",
+"s": 52.92,
+"e": 53.166
+},
+{
+"w": "Kinabukasan,",
+"shot": 9,
+"line": 0,
+"who": "narrator",
+"s": 53.737,
+"e": 54.13
+},
+{
+"w": "sa",
+"shot": 9,
+"line": 0,
+"who": "narrator",
+"s": 54.344,
+"e": 54.541
+},
+{
+"w": "barberya,",
+"shot": 9,
+"line": 0,
+"who": "narrator",
+"s": 54.558,
+"e": 54.902
+},
+{
+"w": "nag-post",
+"shot": 9,
+"line": 0,
+"who": "narrator",
+"s": 55.112,
+"e": 55.431
+},
+{
+"w": "ulit",
+"shot": 9,
+"line": 0,
+"who": "narrator",
+"s": 55.459,
+"e": 55.705
+},
+{
+"w": "si",
+"shot": 9,
+"line": 0,
+"who": "narrator",
+"s": 55.727,
+"e": 55.924
+},
+{
+"w": "Tito",
+"shot": 9,
+"line": 0,
+"who": "narrator",
+"s": 55.941,
+"e": 56.188
+},
+{
+"w": "Boyet:",
+"shot": 9,
+"line": 0,
+"who": "narrator",
+"s": 56.209,
+"e": 56.48
+},
+{
+"w": "Next",
+"shot": 9,
+"line": 1,
+"who": "Tito Boyet",
+"s": 56.803,
+"e": 57.073
+},
+{
+"w": "year,",
+"shot": 9,
+"line": 1,
+"who": "Tito Boyet",
+"s": 57.097,
+"e": 57.367
+},
+{
+"w": "si",
+"shot": 9,
+"line": 1,
+"who": "Tito Boyet",
+"s": 57.57,
+"e": 57.787
+},
+{
+"w": "Nora",
+"shot": 9,
+"line": 1,
+"who": "Tito Boyet",
+"s": 57.806,
+"e": 58.076
+},
+{
+"w": "na",
+"shot": 9,
+"line": 1,
+"who": "Tito Boyet",
+"s": 58.099,
+"e": 58.316
+},
+{
+"w": "ang",
+"shot": 9,
+"line": 1,
+"who": "Tito Boyet",
+"s": 58.335,
+"e": 58.578
+},
+{
+"w": "bahala.",
+"shot": 9,
+"line": 1,
+"who": "Tito Boyet",
+"s": 58.599,
+"e": 58.923
+}
+]

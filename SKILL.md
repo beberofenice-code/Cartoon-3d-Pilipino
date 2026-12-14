@@ -36,7 +36,38 @@ User rules that apply:
 - Save after every step.
 - "Just do it" once the script is approved.
 
-## Pipeline
+## Ninong pipeline (CURRENT): script → story.json → words.json → Remotion
+Everything is driven by two JSON files. Nothing is hand-keyed: the director works out staging, acting, camera moves and crossfades from the lines and the word timings.
+1. **Script** (`templates/SCRIPT_example_ninong.md` shows the format):
+   - Write a `## Cast` section: one line per character, `name | role, traits | age | m/f`. The cast comes from these lines (see Characters).
+   - Write the shot table with place, light and line. Run `ledger.py check` on the places.
+2. **story.json** (example: `templates/ninong/example/story.json`). It holds `title, region, occasion, voice, cast[]` (the cast lines) and `shots[]`. Each shot has:
+   - `loc` and `light`;
+   - `who`: the actors, in order (the first ones take the set's actor marks);
+   - `lines[]`: each with `who` (a cast name or `narrator`), `text`, and optional `expr`, `gesture`, `punch` (the word that gets a snap zoom), `react` (listeners' expressions) and `fx` (sparkle/sweat);
+   - optional `walk {who, from, to}` (mark indices);
+   - optional `cam {start, segs}`, a hand override of the camera.
+3. **Voice and timings.** Record or generate `voice.wav` in Tagalog/Taglish and put it in `public/`, with `"voice": "voice.wav"`. Get word times from any STT (for example whisper with word timestamps), then run `python scripts/ninong_words.py story.json --stt stt.json -o words.json`. It keeps the script's spelling and uses the STT's times.
+   - Without a voice yet, `python scripts/ninong_words.py story.json -o words.json` writes draft timings (~3.4 words/s) for a silent animatic.
+4. **Remotion project.** Copy every `templates/ninong/*.ts(x)` file plus `templates/bridge/ink.ts` and `templates/bridge/lights.ts` into `src/videos/<name>/`, along with story.json and words.json.
+   - Register the composition as in `Root_ninong.tsx`: `<Composition component={Ninong} durationInFrames={ninongFrames(story, words)} fps={30} width={1080} height={1920} defaultProps={{ story, words }} />`.
+   - Install the dependencies: `npm i remotion @remotion/cli @remotion/google-fonts three@0.169 postprocessing@6.36`.
+5. **What the engine does by itself** (`engine.ts` + `director.ts`):
+   - Builds each place once with `buildSet` and the cast with `castFromStory(seed = title)`.
+   - Stages the actors on the set marks, and turns listeners toward the speaker while the speaker plays to camera.
+   - Drives mouths from the word times, and expressions, gestures and fx from the lines.
+   - Directs one continuous camera plan (`camera_ph.ts`):
+     - glide to the speaker's MCU, whip between speakers, snap on punch words;
+     - narration holds that creep and arc every ~1.7 s;
+     - a 12 f crossfade on each place change, a continuous glide when two shots share a place;
+     - a raycast keeps the camera in front of walls.
+   - `checkCam` warnings go to the console. Captions come from words.json.
+6. **Render.** Draft: `npx remotion render src/index.tsx NinongShort out/draft.mp4 --scale=0.5`. Final: no `--scale`, or `--scale 1.3333` for 1440x2560.
+   - In a headless container add `--browser-executable=/opt/pw-browsers/chromium --gl=swiftshader --concurrency=4`. At half size this takes about 1.4 s per frame.
+7. **Check, then register.** Measure the camera with `python scripts/camera_motion.py out/draft.mp4` (no cuts; pans and zooms inside the reference ranges). Then run `python scripts/ledger.py add ...` so the next video uses new places.
+- Not built yet: hand props (lechon, phone, ball, money), sound effects and music for this look (the bridge `audio/` tools can be reused), and a Tagalog voice (supply your own recording or TTS).
+
+## Pipeline (bridge engine, original)
 1. **Topic and facts.** Pick one surprising true story with a physical cause and effect (it should be visual), plus a simple everyday analogy that explains it.
    - Write the facts with their source at the top of `SCRIPT.md`.
 2. **Script** (~3.7 words/s, 55-70 s). Beat formula from the bridge short:
