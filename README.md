@@ -4,7 +4,7 @@ The free Claude skill from the video **"How to Make Viral Animated Shorts Using 
 
 It makes 55-70 s vertical animated story shorts: 2D characters in a colourful 3D world, with ink outlines, lens blur, moving cameras and sound effects. Everything is rendered with three.js inside Remotion on your own PC, with no AI video generator.
 
-**Current style: Pinoy "Ninong" barangay.** Flat bean-head characters with scalloped black hair and stick limbs, in a bright tropical Filipino neighbourhood (bunting, parol stars, palms, red gates, coloured houses). The narration is Filipino/Taglish with one-word captions. Every short travels through many places (porch → kitchen → street → sari-sari → court → yard → night plaza), never just one.
+**Current style: Pinoy "Ninong" barangay.** Flat bean-head characters with scalloped black hair and stick limbs, in a bright tropical Filipino neighbourhood (bunting, parol stars, palms, red gates, coloured houses). The narration is Filipino/Taglish, with one-word captions styled exactly like the reference. **Every new video is set in places no earlier video used** (`LEDGER.json`), so no two videos look the same.
 
 The engine was proven on **The Bridge That Fell for a Song**, a 67 s short about the 1831 Broughton bridge.
 
@@ -13,11 +13,14 @@ The engine was proven on **The Bridge That Fell for a Song**, a 67 s short about
 |---|---|
 | `SKILL.md` | The skill: the full pipeline, every rule, every fix, and the final look values (Ninong section first) |
 | `references/NINONG_STYLE_BIBLE.md` | **Current look:** the Pinoy barangay style measured from the Ninong references |
-| `references/LOCATIONS.md` | The multi-location rules and the barangay place catalogue |
+| `references/LOCATIONS.md` | The new-places-every-video rule and the 40-place catalogue |
+| `LEDGER.json` | Every finished video and the places it used (new videos can't reuse them) |
+| `templates/scripts/ledger.py` | `free` / `check` / `add`: checks a new video's places against the ledger, and registers the video when it's done |
+| `templates/ninong/Captions.tsx` | Captions matching the reference: Inter Black at 110 %, white, black outline + shadow, baseline at 71.5 % |
 | `references/ninong/` | 19 reference stills, 16 reference clips, and contact sheets |
-| `templates/ninong/locations.ts` | 14 barangay location presets and `checkRoute()`, which enforces the "don't stick to one place" rules |
+| `templates/ninong/locations.ts` | 40 location presets, `checkUnique()` (new places every video) and `checkRoute()` (moving around inside a video) |
 | `templates/ninong/lights_ph.ts` | Tropical light presets: noon, afternoon, golden, interior, night |
-| `templates/SCRIPT_example_ninong.md` | An original Filipino example script that moves through 7 places |
+| `templates/SCRIPT_example_ninong.md` | An original Filipino example script set entirely in places the reference didn't use |
 | `templates/bridge/` | The full source of the bridge short: world, characters, ink, lens blur, grade, story/camera |
 | `templates/audio/` | The synthesized sound: SFX, march music, the mix with ducking and loudness |
 | `templates/scripts/` | Stills, side-by-side sheets, shot merge and frame-by-frame QA helpers |

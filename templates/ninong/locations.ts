@@ -1,29 +1,38 @@
-// Barangay location presets for the Ninong look, plus the "don't stick to one place" route checker.
+// Barangay location presets for the Ninong look, plus the two place checks:
+//   1. checkUnique(): HARD RULE, across videos. Every new video must be set in places no earlier video used
+//      (LEDGER.json at the skill root lists the places of every finished video, the reference included).
+//   2. checkRoute(): advice within one video (move around: several places, time-of-day changes).
 // See references/LOCATIONS.md. Copy this file to src/videos/<name>/, add `loc: LocId` to each ShotDef in story.ts,
-// build one set per used location in build.ts (each set at its own world offset `origin`, so the sets never
-// overlap and the sight-line culler only sees one set per shot), and call checkRoute(SHOTS) in a test or at startup.
+// and build one set per used location in build.ts (each set at its own world offset `origin`, so the sets never
+// overlap and the sight-line culler only sees one set per shot).
 import type { LightPH } from "./lights_ph";
 
 export type LocId =
   | "bahay_harap" | "dirty_kitchen" | "kalye" | "gate" | "bakuran" | "sala" | "sari_sari"
-  | "basketball" | "palengke" | "jeepney_stop" | "simbahan" | "bukid" | "dalampasigan" | "plaza_gabi";
+  | "basketball" | "palengke" | "jeepney_stop" | "simbahan" | "bukid" | "dalampasigan" | "plaza_gabi"
+  | "panaderya" | "karinderya" | "barberya" | "silid_aralan" | "barangay_hall" | "health_center"
+  | "tricycle_terminal" | "pantalan" | "ilog" | "talon" | "hagdan_palayan" | "bundok" | "palaisdaan"
+  | "niyugan" | "sementeryo" | "perya" | "bus_terminal" | "rooftop" | "condo" | "construction"
+  | "resort" | "ospital" | "bahay_kubo" | "covered_court" | "piyesta_kalye" | "tulay_kawayan";
 
 export type Location = {
   id: LocId;
   name: string;                         // Filipino name, for scripts and notes
-  indoor: boolean;                      // shaded / interior place (rule 5)
-  street: boolean;                      // outdoor street / road place (rule 5)
+  indoor: boolean;                      // shaded / interior place
+  street: boolean;                      // outdoor street / road place
   light: LightPH;                       // default light; a shot may override it
-  origin: [number, number, number];     // world offset of this set (keep sets 200 m apart)
+  origin: [number, number, number];     // world offset of this set (sets are 250 m apart)
   palette: Record<string, string>;      // albedo targets for paint.ts / build.ts (on-screen colours)
   props: string[];                      // what build.ts must place for the place to read at a glance
   background: string[];                 // far layers: sky, hills, palms, bunting...
   camHeight: [number, number];          // typical lens height range in metres
 };
 
-const BG_TOWN = ["blue sky + puffy flat clouds", "green rolling-hill silhouette #5fbf7a", "coconut palms", "banana plants", "power pole + wires", "banderitas bunting", "Christmas string lights"];
+// Occasion decor (Christmas lights, parol, fiesta banderitas, Undas candles) comes from the video's `occasion`,
+// not from the place, so the same kind of street can still look different from one video to the next.
+const BG_TOWN = ["blue sky + puffy flat clouds", "green rolling-hill silhouette #5fbf7a", "coconut palms", "banana plants", "power pole + wires"];
 
-export const LOCATIONS: Record<LocId, Location> = {
+const BASE: Partial<Record<LocId, Location>> = {
   bahay_harap: {
     id: "bahay_harap", name: "Harap ng bahay", indoor: true, street: false, light: "interior", origin: [0, 0, 0],
     palette: { wall: "#53aa8c", trim: "#29a35a", floor: "#fee2b3", door: "#7a4a2e", grill: "#2a2420" },
@@ -110,12 +119,82 @@ export const LOCATIONS: Record<LocId, Location> = {
   },
 };
 
-// ---------- route rules (references/LOCATIONS.md) ----------
-export const ROUTE_RULES = { minPlaces: 5, maxShare: 0.3, maxStaySec: 12, fps: 30 };
+
+type Def = [name: string, indoor: boolean, street: boolean, light: LightPH, palette: Record<string, string>, props: string[], background: string[], cam: [number, number]];
+const EXTRA: Partial<Record<LocId, Def>> = {
+  panaderya: ["Panaderya", true, false, "interior", { wall: "#f4d9a8", shelf: "#b07a44", glass: "#cfe8ee", sign: "#d8482e" }, ["glass display case of pandesal and ensaymada", "brown paper bags", "wood-fired oven", "flour sacks"], ["street through the open front"], [1.1, 1.6]],
+  karinderya: ["Karinderya", true, false, "interior", { wall: "#ffd36a", table: "#e8483a", pots: "#c9ced6", floor: "#d8c4a0" }, ["row of covered pots (ulam)", "long bench + oilcloth tables", "rice in a big kaldero", "electric fan", "hand-written menu board (own text)"], ["street through the open front"], [1.0, 1.5]],
+  barberya: ["Barberya", true, false, "interior", { wall: "#7fd0e0", chair: "#d8382e", mirror: "#dfeff4", floor: "#f2f2f2" }, ["old barber chair", "big mirror", "comb jar with blue liquid", "price list (own text)", "radio"], ["window to the street"], [1.0, 1.5]],
+  silid_aralan: ["Silid-aralan", true, false, "interior", { wall: "#f6e7a8", board: "#2f6a4a", desk: "#c08a50", floor: "#b8b0a0" }, ["green chalkboard", "wooden armchairs in rows", "teacher's table", "flag and alphabet posters", "electric fans"], ["windows with louvres, school yard"], [1.0, 1.6]],
+  barangay_hall: ["Barangay hall", false, true, "noon", { wall: "#ffffff", trim: "#2f7fd0", roof: "#c0392b", flagpole: "#d8d8d8" }, ["one-storey hall with blue trim", "flagpole", "tarp board (own text)", "monobloc chairs", "tanod outpost"], BG_TOWN, [1.2, 2.4]],
+  health_center: ["Health center", true, false, "interior", { wall: "#e8f4ee", bench: "#2f9a7a", floor: "#e0e0e0", poster: "#ffd36a" }, ["waiting benches", "weighing scale", "health posters (own text)", "queue number sign"], ["window to the yard"], [1.0, 1.5]],
+  tricycle_terminal: ["Paradahan ng tricycle", false, true, "noon", { trike: "#d83a2e", sidecar: "#2f7fd0", road: "#8a8a88", shed: "#f6d178" }, ["row of decorated tricycles", "waiting shed", "TODA sign (own name)", "drivers playing cards"], BG_TOWN, [1.0, 2.0]],
+  pantalan: ["Pantalan", false, true, "noon", { pier: "#a8a29a", ferry: "#ffffff", ferryAccent: "#2f7fd0", sea: "#1e9ab8" }, ["concrete pier", "small passenger ferry (own name)", "rope bollards", "porters with bags", "ticket booth"], ["sea horizon", "islands"], [1.2, 3.0]],
+  ilog: ["Ilog", false, false, "afternoon", { water: "#4aa8a0", rock: "#a89a80", bamboo: "#c8b060", bank: "#5fae5a" }, ["bamboo raft", "river rocks", "laundry on a rock", "bamboo grove"], ["hills", "palms"], [0.8, 2.0]],
+  talon: ["Talon", false, false, "noon", { water: "#8ad8e8", pool: "#2fa0b0", rock: "#6a7a70", jungle: "#2f8a4a" }, ["waterfall", "deep pool", "mossy rocks", "ferns", "bamboo hut for rent"], ["jungle"], [1.0, 3.0]],
+  hagdan_palayan: ["Hagdan-hagdang palayan", false, false, "golden", { paddy: "#8ad05a", wall: "#8a7a5a", mountain: "#3f7a5a", hut: "#a88050" }, ["rice terraces with stone walls", "native hut with a steep roof", "narrow footpath"], ["misty mountains"], [1.2, 6.0]],
+  bundok: ["Bundok / pine trail", false, true, "afternoon", { pine: "#2f6a4a", trail: "#b08a5a", sky: "#7ab6ec", fog: "#d8e4ea" }, ["pine trees", "zigzag road", "strawberry stall", "cold fog layer"], ["mountain ridges"], [1.2, 4.0]],
+  palaisdaan: ["Palaisdaan", false, false, "golden", { water: "#7aa89a", dike: "#9a8058", hut: "#b89060", net: "#2a2a2a" }, ["fishpond with dikes", "bamboo stilt hut", "bamboo fence (baklad)", "small banca"], ["flat horizon", "mangroves"], [1.2, 4.0]],
+  niyugan: ["Niyugan", false, false, "noon", { trunk: "#a88a5a", leaf: "#4aa04a", ground: "#c8b070", copra: "#e8d8a8" }, ["rows of coconut trees", "climber with a bolo", "copra drying racks", "carabao cart"], ["hills"], [1.2, 3.0]],
+  sementeryo: ["Sementeryo (Undas)", false, false, "night", { tomb: "#e8e4dc", candle: "#ffd890", flowers: "#ffd36a", ground: "#4a4a40" }, ["painted tombs", "hundreds of lit candles (HDR)", "flowers", "families with food on mats"], ["navy sky", "trees"], [1.0, 2.5]],
+  perya: ["Perya", false, true, "night", { wheel: "#ff5a5a", lights: "#ffd890", tent: "#2f7fd0", ground: "#5a4a40" }, ["small ferris wheel with bulbs (HDR)", "color game table", "cotton candy stall", "string bulbs"], ["navy sky"], [1.0, 3.0]],
+  bus_terminal: ["Bus terminal", false, true, "noon", { bus: "#ffffff", busStripe: "#2fa04a", road: "#7f8288", roof: "#c9ced6" }, ["provincial bus (own company name)", "vendors with buko and chicharon", "luggage piles", "route signs (own text)"], ["city edge"], [1.2, 2.5]],
+  rooftop: ["Rooftop sa siyudad", false, false, "golden", { floor: "#a8a29a", tank: "#2f7fd0", city: "#8a8aa8", laundry: "#f2f2f2" }, ["blue water tanks", "laundry lines", "plastic chairs", "city skyline in haze"], ["city skyline", "sunset"], [1.2, 3.0]],
+  condo: ["Condo unit", true, false, "interior", { wall: "#f2efe8", floor: "#c8a880", sofa: "#5a6a8a", window: "#a8c8e8" }, ["small sofa", "kitchenette", "rice cooker", "window to towers"], ["tower windows"], [1.0, 1.5]],
+  construction: ["Construction site", false, true, "noon", { hollowBlock: "#a8a8a0", rebar: "#8a4a2a", cement: "#c8c4bc", helmet: "#ffd36a" }, ["hollow-block walls half built", "bamboo scaffolding", "cement mixer", "sand pile", "hard hats"], BG_TOWN, [1.0, 3.0]],
+  resort: ["Resort", false, false, "noon", { pool: "#3ac8e0", tile: "#ffffff", cottage: "#b88a50", umbrella: "#ff7a5a" }, ["swimming pool", "nipa cottages for rent", "videoke machine", "inflatable rings"], ["palms", "hills"], [1.0, 2.5]],
+  ospital: ["Ospital", true, false, "interior", { wall: "#dff0ea", bed: "#ffffff", curtain: "#8ac8c0", floor: "#d0d0d0" }, ["hospital bed", "IV stand", "curtain rail", "monobloc chair for the bantay", "fruit basket"], ["window"], [1.0, 1.5]],
+  bahay_kubo: ["Loob ng bahay kubo", true, false, "interior", { bamboo: "#d8b870", nipa: "#a88a50", mat: "#c8a870", shadow: "#6a5030" }, ["bamboo slat floor", "banig mat", "kerosene lamp", "clay pot", "window prop stick"], ["rice field through the window"], [0.9, 1.4]],
+  covered_court: ["Covered court", true, false, "interior", { floor: "#3a7aa8", lines: "#ffffff", roof: "#c9ced6", stage: "#d83a2e" }, ["stage with a tarp (own text)", "rows of monobloc chairs", "sound system", "basketball rings folded up"], ["open sides to the street"], [1.2, 3.5]],
+  piyesta_kalye: ["Piyesta sa kalye", false, true, "afternoon", { arch: "#ffd36a", bunting: "#ff5a8a", road: "#d8c4a0", banner: "#2fa04a" }, ["bamboo welcome arch", "dense banderitas overhead", "food tables in front of houses", "marching band"], BG_TOWN, [1.2, 3.0]],
+  tulay_kawayan: ["Tulay na kawayan", false, false, "afternoon", { bamboo: "#c8b060", rope: "#8a6a40", water: "#4aa8a0", bank: "#5fae5a" }, ["swaying bamboo footbridge", "river below", "kids crossing", "bamboo grove"], ["hills", "palms"], [1.0, 3.0]],
+};
+
+/** All places, with world origins assigned 250 m apart in catalogue order. */
+export const LOCATIONS = (() => {
+  const all: Partial<Record<LocId, Location>> = { ...BASE };
+  for (const [id, d] of Object.entries(EXTRA) as [LocId, Def][]) {
+    all[id] = { id, name: d[0], indoor: d[1], street: d[2], light: d[3], origin: [0, 0, 0], palette: d[4], props: d[5], background: d[6], camHeight: d[7] };
+  }
+  (Object.keys(all) as LocId[]).forEach((id, i) => { all[id]!.origin = [i * 250, 0, 0]; });
+  return all as Record<LocId, Location>;
+})();
+
+// ---------- 1. HARD RULE: every video gets new places (LEDGER.json) ----------
+export type LedgerEntry = {
+  title: string; date: string; kind: "reference" | "ours";
+  places: string[];                     // LocIds (or free names for non-barangay videos)
+  region: string;                       // e.g. "Luzon town", "Cordillera", "Cebu coast", "Metro Manila"
+  occasion: string;                     // e.g. "Pasko", "Piyesta", "Undas", "Graduation", "ordinary day"
+};
+export type Ledger = { videos: LedgerEntry[] };
+export type Check = { errors: string[]; warnings: string[] };
+
+/** Errors if any place of the new video was already used by a finished video; warnings if the region + occasion
+ *  repeat. Run before any stills; register the video with templates/scripts/ledger.py add after the final render. */
+export function checkUnique(places: LocId[], ledger: Ledger, meta: { region: string; occasion: string }): Check {
+  const errors: string[] = [], warnings: string[] = [];
+  for (const p of new Set(places)) {
+    const prev = ledger.videos.filter((v) => v.places.includes(p));
+    if (prev.length) errors.push(`${p} was already used in: ${prev.map((v) => `"${v.title}"`).join(", ")}. Pick a new place.`);
+  }
+  for (const v of ledger.videos) {
+    if (v.region.toLowerCase() === meta.region.toLowerCase() && v.occasion.toLowerCase() === meta.occasion.toLowerCase())
+      warnings.push(`same region + occasion as "${v.title}" (${v.region}, ${v.occasion}): change one so the video feels new`);
+  }
+  const used = new Set(ledger.videos.flatMap((v) => v.places));
+  const free = (Object.keys(LOCATIONS) as LocId[]).filter((id) => !used.has(id));
+  if (free.length < 8) warnings.push(`only ${free.length} unused catalogue places left: add new places to EXTRA in locations.ts`);
+  return { errors, warnings };
+}
+
+// ---------- 2. advice within one video (references/LOCATIONS.md) ----------
+export const ROUTE_RULES = { minPlaces: 3, maxShare: 0.5, maxStaySec: 20, fps: 30 };
 
 export type RouteShot = { id: number; a: number; b: number; loc: LocId; light?: LightPH };
 
-/** Returns a list of rule violations (empty = the route is good). Frames are [a, b). */
+/** Advice for moving around inside one video (empty = good). Frames are [a, b). These are recommendations;
+ *  the hard rule is checkUnique() across videos. */
 export function checkRoute(shots: RouteShot[], rules = ROUTE_RULES): string[] {
   const errs: string[] = [];
   if (!shots.length) return ["no shots"];

@@ -29,8 +29,10 @@ Background layers repeat everywhere: saturated blue sky with flat white puffy cl
 Christmas string lights, parol stars on roofs. Ground: warm sandy dirt #f3cc74-#e4cfb1 with cracks, stains and pale
 concrete stepping slabs. Shadows are hard sun shadows from roofs, gates and bunting.
 
-**Rule taken from the reference: never stay in one place.** About every 6-10 s the story moves (porch → kitchen →
-gate → street → yard → bench → road → night). See `references/LOCATIONS.md` and `templates/ninong/locations.ts`.
+**Rule: every video gets new places.** The reference used the porch, kitchen, street, gate, yard, sala and night
+yard; those are now taken. Each new video picks places no earlier video used (`LEDGER.json`,
+`templates/scripts/ledger.py`), with its own region and occasion. Inside one video, keep moving between places like
+the reference does. See `references/LOCATIONS.md` and `templates/ninong/locations.ts`.
 
 ## 2. Characters
 - **Head:** big bean or egg shape, h/w ~1.0-1.1, about 40 % of body height (adults are ~2.5 head-heights tall, kids
@@ -85,8 +87,18 @@ gate → street → yard → bench → road → night). See `references/LOCATION
 ## 6. Captions and language
 - **Language: Filipino (Tagalog) or Taglish**, the everyday way people speak ("Ninooong!", "Pare", "Mare", "Ay",
   "Pasok", "Merry Christmas po!").
-- **Captions ON**: one word at a time (two for short particles), white bold rounded sans with a thick black outline,
-  centered at ~70 % of the frame height, hard swaps on each word.
+- **Captions ON, exactly like the reference** (measured on the stills, implemented in `templates/ninong/Captions.tsx`):
+  - Font: a heavy grotesque sans. Match: **Inter Black (900) stretched to 110 % width**. Rendered in Chromium over
+    env1.jpg, "Labing-apat" has the same width (±2 px), height and baseline as the reference.
+  - White #ffffff fill, solid black outline ~4 px (at 1080 wide) outside the glyph, plus a hard black drop shadow
+    offset +3/+4 px down-right with no blur.
+  - Size: cap height 2.4 % of the frame height (font-size 64 px at 1920).
+  - Position: centred horizontally, **baseline at 71.5 % of the height** (y = 1373 at 1920), the same for every word.
+  - Text as spoken: normal case, punctuation kept ("ni Jojo.", "Christmas!", "QR code.", "Labing-apat").
+  - One word per card. A short particle (ni, si, ang, na, sa, ng, po, oo...) shares a card with the next word:
+    at most 2 words.
+  - Hard swaps on each word: no pop, fade or bounce. The card holds until the next one starts.
+  - The clips in `references/ninong/vid/` are clean plates with no captions; the stills show the captions.
 - Narration is third-person storytelling with short in-character dialogue lines; time stamps are spoken
   ("Alas-siyete ng umaga", "Kinagabihan").
 

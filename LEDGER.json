@@ -1,0 +1,21 @@
+{
+  "_about": "Every finished video and the places it used. A new video may not reuse any place listed here (templates/scripts/ledger.py check). Add each video after its final render (ledger.py add).",
+  "videos": [
+    {
+      "title": "Ninong Christmas short (style reference, not ours)",
+      "date": "2026-12-14",
+      "kind": "reference",
+      "places": ["bahay_harap", "dirty_kitchen", "kalye", "gate", "bakuran", "sala", "plaza_gabi"],
+      "region": "Luzon town",
+      "occasion": "Pasko"
+    },
+    {
+      "title": "The Bridge That Fell for a Song",
+      "date": "2026-10-31",
+      "kind": "ours",
+      "places": ["bridge_river_town"],
+      "region": "England 1831",
+      "occasion": "ordinary day"
+    }
+  ]
+}

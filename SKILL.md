@@ -1,6 +1,6 @@
 ---
 name: cartoon-3d-short
-description: Make a ~55-70 s vertical Filipino cartoon story short in the "Ninong" Pinoy barangay style (flat bean-head cartoon cards with scalloped black hair and stick limbs, in a bright tropical 3D barangay with ink lines, bunting, parol stars and palms; Filipino/Taglish narration with one-word captions), rendered with three.js inside Remotion. Every short travels through MANY places (porch, kitchen, street, gate, sari-sari, court, palengke, yard, night plaza): never one location. The engine is the one proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for a Pinoy / Filipino cartoon short, "Ninong style", "like the barangay video", a cartoon 3D story short, or says "use the cartoon short skill".
+description: Make a ~55-70 s vertical Filipino cartoon story short in the "Ninong" Pinoy barangay style (flat bean-head cartoon cards with scalloped black hair and stick limbs, in a bright tropical 3D barangay with ink lines, bunting, parol stars and palms; Filipino/Taglish narration with one-word captions), rendered with three.js inside Remotion. Every new video is set in NEW places that no earlier video used (LEDGER.json), with its own region and occasion, so no two videos look alike; within a video the camera still moves between places. Captions copy the reference exactly (Inter Black 110 %, white, black outline + hard shadow, baseline at 71.5 %). The engine is the one proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for a Pinoy / Filipino cartoon short, "Ninong style", "like the barangay video", a cartoon 3D story short, or says "use the cartoon short skill".
 ---
 
 # Cartoon 3D story short: Pinoy "Ninong" style (three.js + Remotion)
@@ -9,7 +9,9 @@ description: Make a ~55-70 s vertical Filipino cartoon story short in the "Ninon
 > `references/LOCATIONS.md` first, and compare against `references/ninong/` (stills, clips, sheets). Where the
 > bridge values further down disagree with the Ninong section, **the Ninong section wins**. The bridge short is
 > kept as the proven engine (world, cards, ink, lens, grade, sound, QA).
-> **Never stick to one place:** every short moves through at least 5 barangay locations (see "Ninong look" below).
+> **Every video gets new places:** never reuse a place from a finished video (`LEDGER.json`; the reference's porch,
+> kitchen, street, gate, yard, sala and night yard are taken). Check with `scripts/ledger.py check` before any
+> stills, and register the video with `ledger.py add` after the final render.
 
 
 Proven example: **The Bridge That Fell for a Song**. It is an original 67 s short about the 1831 Broughton bridge and 74 soldiers marching in step.
@@ -24,10 +26,10 @@ The style references are studied privately (`references/ninong/` for the current
 
 User rules that apply:
 - Language: Filipino (Tagalog) or natural Taglish, with short in-character dialogue lines.
-- Captions ON in the Ninong style: one word at a time, white bold rounded sans, thick black outline, centred at ~70 % of the frame height, hard swaps on each word (timed to words.json). No other labels.
+- Captions ON, exactly like the reference: `templates/ninong/Captions.tsx` (Inter Black 900 at 110 % width, 64 px at 1920, white with a 4 px black outline and a hard +3/+4 px black shadow, baseline at 71.5 % of the height, 1-2 words per card, hard swaps, timed to words.json). Do not restyle it. No other labels.
 - Voice: one steady narrator tone; character lines may be voiced separately.
 - Jokes are real, checked details (prices, customs, places), never made-up "facts".
-- Several places per short: at least 5 locations, none more than 30 % of the runtime (`checkRoute`).
+- Every new video uses places no earlier video used (`LEDGER.json`, `ledger.py check`), and a different region + occasion. Inside a video, move between places (`checkRoute` advice).
 - Standard mix: music +3 dB, SFX -6 dB, voice unchanged.
 - Final export 2K vertical: 1440x2560, `--scale 1.3333`.
 - Opus max verifies every check.
@@ -91,18 +93,20 @@ User rules that apply:
 Measured from `references/ninong/` (details in `references/NINONG_STYLE_BIBLE.md`).
 - **Script formula (Pinoy slice of life):**
   - Hook with a time stamp and a promise or problem ("Alas-sais ng umaga, nag-post si Tito Boyet...").
-  - The character travels place to place: each beat happens in a new barangay location.
+  - The character travels place to place, all of them places this channel has not shown before.
   - Escalation through neighbours' reactions (short lines: "Pare", "Mare", "Iho", "Ay").
   - A time jump ("Kinahapunan", "Kinagabihan") changes both the light and the place.
   - Ironic payoff, often a callback to the first place with the light changed.
   - Example: `templates/SCRIPT_example_ninong.md`.
-- **Locations (hard rule):**
+- **Locations (hard rule: new places every video):**
+  - Before writing the shot plan: `python scripts/ledger.py free` to see the unused places, pick the region + occasion, then `python scripts/ledger.py check --places <ids> --region ... --occasion ...` must print OK. Any reused place is an error: pick another or add a new preset to `EXTRA` in locations.ts.
+  - After the final render: `python scripts/ledger.py add --title ... --places ... --region ... --occasion ...` and commit LEDGER.json.
   - Copy `templates/ninong/locations.ts` and `templates/ninong/lights_ph.ts` next to the bridge files in `src/videos/<name>/`.
   - Add `loc: LocId` (and an optional `light: LightPH`) to every `ShotDef` in story.ts.
   - build.ts builds one set per used location at `LOCATIONS[loc].origin`, with that place's palette and props.
   - world.ts/cast.ts/Bridge.tsx read `LIGHTS_PH[shot.light ?? LOCATIONS[shot.loc].light]` and `LOOK_PH[...]`.
-  - `checkRoute(SHOTS)` must return `[]` before any stills are rendered: at least 5 places, ≤30 % each, ≤12 s per stay, no bouncing back within 3 s, at least one street and one indoor place, and at least one time-of-day change.
-  - Place changes: a whip pan, a push through a gate, door or window, or an 8 f crossfade. Always keep the background layers (blue sky, flat clouds, green hills, palms, wires, bunting, parol).
+  - `checkUnique(places, ledger, {region, occasion})` is the same hard check in code. `checkRoute(SHOTS)` is advice within the video (≥3 places, ≤50 % each, ≤20 s per stay, a time-of-day change).
+  - Place changes: a whip pan, a push through a gate, door or window, or an 8 f crossfade. Keep the tropical background layers (blue sky, flat clouds, hills, palms, wires); the decor (parol, bunting, candles) follows the video's occasion.
 - **Characters** (change toon.ts/cast.ts from the bridge cards):
   - Big egg/bean head ~40 % of the height (adults ~2.5 HH, kids ~2 HH), skin #dea977-#efbc76.
   - Outline near-black brown #281f25, ~5 px at 720 wide.
@@ -125,9 +129,10 @@ Measured from `references/ninong/` (details in `references/NINONG_STYLE_BIBLE.md
   - Speaker MCUs at a slight low angle; two-shots at the gate or table; full-frame flat UI inserts (chat, poster, price tag) with a push.
   - DOF medium on MCUs, none on wides and inserts.
 - **Captions:**
-  - The bridge template has no caption layer. Add a Remotion `<AbsoluteFill>` over the three.js canvas in Bridge.tsx.
-  - It shows the current word from words.json, in white bold with a thick black stroke at ~70 % height, scaled with output height / 1920.
-  - Never let a face or a UI insert sit under the caption band.
+  - Copy `templates/ninong/Captions.tsx` and run `npm i @remotion/google-fonts`. Add `<Captions words={WORDS} />` as the last child of the root `<AbsoluteFill>` in Bridge.tsx (after the canvases and the flash), with `WORDS` imported from words.json.
+  - The values are measured against the reference stills and verified in Chromium: Inter Black at 110 % width, white, 4 px black outline, hard +3/+4 px shadow, baseline at 71.5 % (y 1373 at 1920), 1-2 words per card, hard swaps.
+  - Look check: render a still with a caption, then compare it side by side with `references/ninong/img/env1.jpg` (sbs_sheet.py).
+  - Never frame a face or a UI insert under the caption band (y ≈ 1300-1400 at 1920).
 - **Never copy the reference** cast (Jojo, Mareng Liza, the lola, the kids), its lines, or its props/jokes (Ninong ATM, GCash/QR). No real brand logos in the UI inserts.
 
 ## Final look values: bridge engine baseline (after 4 verifier rounds; all in `templates/bridge/`)

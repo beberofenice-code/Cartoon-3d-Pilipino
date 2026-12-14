@@ -1,18 +1,32 @@
-# Locations: don't stick to one place
+# Locations: every video gets NEW places
 
-Every short in this style travels around a Filipino neighbourhood. The bridge short spent 60 s on one bridge;
-**a Pinoy short must not.** The presets for each place are code in `templates/ninong/locations.ts`. `checkRoute()`
-checks a shot plan against the rules below.
+**The rule:** each new video must be set in places that no earlier finished video used. Don't make the next
+video look like the last one. `LEDGER.json` (skill root) lists every finished video, including the Ninong
+reference, with its places, region and occasion.
 
-## Hard rules (checked by `checkRoute`)
-1. **At least 5 different places** in a 55-70 s short (6-8 is normal).
-2. **No place holds more than 30 %** of the runtime.
-3. **The longest single stay is 12 s.** After that, move the camera to another place, even if the people stay.
-4. **No bouncing back**: you can return to a place (a callback), but not within 3 s of leaving it.
-5. **At least one outdoor street or road place and one indoor or shaded place**, plus at least one time-of-day
-   change (noon → afternoon → golden → night).
+## Hard rule (checked by `ledger.py check` and `checkUnique()`)
+1. **No place id in the new video may appear in `LEDGER.json`.** The reference already used `bahay_harap`,
+   `dirty_kitchen`, `kalye`, `gate`, `bakuran`, `sala` and `plaza_gabi`, so new videos start from the other places.
+2. **Region + occasion should differ** from every earlier video (a warning, not an error). Examples: Batangas town /
+   Piyesta, Cordillera / ordinary day, Cebu coast / Sinulog, Metro Manila / payday, Bicol / Undas, Davao / graduation.
+   The occasion decides the decor (parol and Christmas lights only for Pasko, banderitas and arches for Piyesta,
+   candles for Undas...).
+3. When fewer than 8 unused places are left, **add new presets** to `EXTRA` in `templates/ninong/locations.ts`
+   (a new place, or a new regional take: Ilocos sand dunes, Vigan stone street, Siargao surf shack, Manila
+   estero bridge...). Never rename a used place to get around the rule.
 
-## Location catalogue (pick from these, or add one in `locations.ts`)
+Workflow:
+```
+python scripts/ledger.py free                         # see what's still unused
+python scripts/ledger.py check --places <ids...> --region "<region>" --occasion "<occasion>"   # before stills
+python scripts/ledger.py add --title "<title>" --places <ids...> --region "<region>" --occasion "<occasion>"  # after the final render
+```
+
+## Inside one video: move around (advice, `checkRoute()`)
+The reference also moves a lot within one short. Recommended: at least 3 places, no place over half of the runtime,
+no single stay longer than 20 s, and at least one time-of-day change. These produce warnings only.
+
+## Location catalogue (40 places in `locations.ts`; the first 7 are used by the reference)
 | id | Place | Light | Key props |
 |---|---|---|---|
 | `bahay_harap` | Front porch / terrace | shade | mint wall, lattice grill, wall clock, calendar, wooden door, potted plants |
@@ -30,7 +44,14 @@ checks a shot plan against the rules below.
 | `dalampasigan` | Beach / fishing village | noon or golden | bangka boats, coconut trees, nipa cottages |
 | `plaza_gabi` | Night plaza / yard | night | parol stars, string lights, the moon, warm table lights |
 
-## How to plan the route
+More places (full presets in `locations.ts`, `EXTRA`): `panaderya` (bakery), `karinderya` (eatery), `barberya`
+(barber shop), `silid_aralan` (classroom), `barangay_hall`, `health_center`, `tricycle_terminal`, `pantalan` (pier),
+`ilog` (river), `talon` (waterfall), `hagdan_palayan` (rice terraces), `bundok` (pine mountain trail), `palaisdaan`
+(fishpond), `niyugan` (coconut farm), `sementeryo` (Undas cemetery), `perya` (carnival), `bus_terminal`, `rooftop`
+(city rooftop), `condo`, `construction`, `resort`, `ospital`, `bahay_kubo` (inside a nipa hut), `covered_court`,
+`piyesta_kalye` (fiesta street), `tulay_kawayan` (bamboo bridge).
+
+## How to plan the route inside a video
 1. Write the script first, then mark each sentence with the place it naturally happens in.
 2. Move with the story: a character goes out the gate, takes the street, arrives somewhere new. The camera follows
    them through a gate, a door or a window (a push-through transition).
@@ -38,5 +59,6 @@ checks a shot plan against the rules below.
    different place in the morning.
 4. A callback ending may return to the first place, with the light changed (porch at noon → porch at night).
 
-Example route (60 s): `bahay_harap` (hook) → `dirty_kitchen` → `kalye` → `sari_sari` → `basketball` →
-`bakuran` → `plaza_gabi` (payoff).
+Example route (62 s, all places new): `barberya` (hook) → `karinderya` → `tricycle_terminal` → `sari_sari` →
+`palengke` → `basketball` → `piyesta_kalye` → `covered_court` → `barberya` (payoff). See
+`templates/SCRIPT_example_ninong.md`.
