@@ -157,7 +157,7 @@ export function directCamera(tl: Timeline, staged: Staged[]): { plan: CamPlan; o
       } else if (k < 0 && cur.kind === "mcu") {
         move({ glide: framingCam(st, "group") }, 22); cur = { kind: "group", who: 0 };
       }
-      if (ln.punchF !== undefined && ln.punchF - 1 > t) { fillTo(st, ln.punchF - 1); move({ snap: 32 }, 4); }
+      if (ln.punchF !== undefined && ln.punchF - 1 > t) { fillTo(st, ln.punchF - 1); move({ snap: cur.kind === "mcu" ? 18 : 32 }, 4); }
     }
     fillTo(st, sh.b);
   });

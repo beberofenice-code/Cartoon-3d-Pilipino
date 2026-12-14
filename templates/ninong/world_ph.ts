@@ -603,7 +603,7 @@ export function buildSet(id: LocId, o: SetOptions = {}): BuiltSet {
 
 /** a simple light rig for previews: sun from the preset (camera-relative az / el), hemisphere fill, fog */
 export function applyLight(scene: THREE.Scene, cam: THREE.Camera, light: LightPH, target = new THREE.Vector3()) {
-  scene.children.filter((o) => o.userData.phLight).forEach((o) => scene.remove(o));
+  scene.children.filter((o) => o.userData.phLight).forEach((o) => { scene.remove(o); (o as THREE.DirectionalLight).shadow?.map?.dispose(); (o as THREE.Light).dispose?.(); });
   const P = LIGHTS_PH[light];
   const fwd = new THREE.Vector3(); cam.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
   const az = (P.az * Math.PI) / 180, el = (P.el * Math.PI) / 180;

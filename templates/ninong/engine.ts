@@ -114,8 +114,19 @@ export class NinongEngine {
     this.composer(p, v).render();
   }
 
+  /** free the GPU buffers of places that are not on screen (each place keeps a composer per view otherwise) */
+  private trim(keep: string[]) {
+    for (const p of this.places.values()) {
+      if (keep.includes(p.key)) continue;
+      for (const c of p.comp.values()) c.dispose();
+      p.comp.clear(); p.litFor = -1;
+      p.scene.children.filter((o) => o.userData.phLight).forEach((o) => { p.scene.remove(o); (o as THREE.DirectionalLight).shadow?.map?.dispose(); });
+    }
+  }
+
   render(f: number) {
     const i = shotAt(this.openAt, f), cf = this.plan.at(f);
+    this.trim([this.staged[i].shot.key, this.staged[Math.max(0, i - 1)].shot.key]);
     if (cf.from && i > 0) {
       this.draw(i - 1, f, cf.from, this.A);
       this.draw(i, f, cf.cam, this.B);
