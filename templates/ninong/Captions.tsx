@@ -1,14 +1,14 @@
 // One-word captions matching the Ninong references (references/NINONG_STYLE_BIBLE.md section 6, measured on
-// references/ninong/img/*.jpg). Drop <Captions words={WORDS} /> as the LAST child of the composition root in
-// Bridge.tsx (after the ThreeCanvas layers and the flash), so it sits on top and never gets blurred or graded.
+// references/ninong/img/*.jpg). Drop <Captions words={WORDS} /> as the LAST child of the composition root so it sits
+// on top and never gets blurred or graded.
 //
-// Measured look (all values at the 1080x1920 composition size; --scale handles 1440x2560):
-//   - font: heavy grotesque sans = Inter Black (900) stretched to 110 % width (matched on 'Labing-apat': same
-//     width, height and baseline as references/ninong/img/env1.jpg within 2 px), white #ffffff, normal case as spoken, punctuation kept
-//     ("ni Jojo.", "Christmas!", "QR code.")
-//   - outline: solid black, ~4 px outside the glyph; a hard black drop shadow offset +3/+4 px down-right, no blur
+// Measured look (all values at 1080x1920; --scale handles 1440x2560):
+//   - font: heavy grotesque sans = Inter Black (900) stretched to 110 % width, pure white #ffffff, normal case as
+//     spoken, punctuation kept ("ni Jojo.", "Christmas!", "QR code.", "Labing-apat").
+//   - outline: solid black ~5 px outside the glyph rendered via SVG strokeLinejoin="round" + paintOrder="stroke fill"
+//     (zero miter spikes!), plus a hard unblurred black drop shadow offset +3.5/+4.5 px down-right.
 //   - size: cap height 2.4 % of the frame height (46 px at 1920) -> font-size 64 px
-//   - position: horizontally centred, BASELINE at 71.5 % of the height (y = 1373), the same for every word
+//   - position: horizontally centred, BASELINE at 71.5 % of the height (y = 1373 at 1920), identical for every word
 //   - timing: hard swap on each word (no pop, fade or bounce). Short particles (ni, si, ang, na, sa, ng, po, oo...)
 //     share the card with the next word: at most 2 words per card.
 import React from "react";
@@ -26,8 +26,8 @@ export const CAPTION_STYLE = {
   weight: 900,
   stretch: 1.1,          // horizontal scale of the glyphs (the reference face is wider than Inter)
   baselineY: 0.715,      // fraction of the frame height
-  outline: 4,            // px outside the glyph
-  shadow: [3, 4] as [number, number], // hard drop shadow offset (px)
+  outline: 5,            // px outside the glyph (smooth rounded stroke-linejoin)
+  shadow: [3.5, 4.5] as [number, number], // hard unblurred black drop shadow offset (px)
   maxWidth: 0.9,         // fraction of the frame width; longer cards shrink to fit
   particleMax: 3,        // words of <= this many letters join the next word
   joinGap: 0.25,         // ...if the next word starts within this many seconds
@@ -70,24 +70,30 @@ export const Captions: React.FC<{ words: Word[]; offsetSec?: number; style?: Par
 
   const k = height / 1920;
   const fs = st.fontSize * k;
-  // shrink very long cards so they stay inside maxWidth (rough width: 0.62 em per character for Inter Black)
   const est = card.text.length * 0.62 * fs * st.stretch;
   const size = Math.min(fs, (st.maxWidth * width) / Math.max(est / fs, 1));
-  const o = st.outline * k, [sx, sy] = st.shadow.map((v) => v * k);
-  const common: React.CSSProperties = {
-    position: "absolute", left: 0, right: 0, textAlign: "center", whiteSpace: "nowrap",
-    fontFamily: `${fontFamily}, "Arial Black", Arial, Helvetica, sans-serif`, fontWeight: st.weight,
-    fontSize: size, lineHeight: 1, letterSpacing: 0,
-    // baseline on baselineY (verified in Chromium: white glyph rows 1324-1385 vs reference 1326-1384 at 1920)
-    top: st.baselineY * height - 0.85 * size,
+  const strokeW = 2 * st.outline * k;      // SVG stroke is centred on edge, so 2x = outline px outside glyph
+  const [sx, sy] = st.shadow.map((v) => v * k);
+  const cx = width / 2;
+  const by = st.baselineY * height;
+  const ff = `${fontFamily}, "Arial Black", Arial, Helvetica, sans-serif`;
+  const textProps: React.SVGProps<SVGTextElement> = {
+    x: 0, y: 0, textAnchor: "middle", dominantBaseline: "alphabetic",
+    fontFamily: ff, fontWeight: st.weight, fontSize: size,
+    strokeLinejoin: "round", strokeLinecap: "round",
   };
-  const wide: React.CSSProperties = { display: "inline-block", transform: `scaleX(${st.stretch})` };
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      {/* shadow + outline layer (stroke is centred on the glyph edge, so 2x width = outline outside) */}
-      <div style={{ ...common, color: "#000", WebkitTextStroke: `${2 * o}px #000`, transform: `translate(${sx}px, ${sy}px)` }}><span style={wide}>{card.text}</span></div>
-      <div style={{ ...common, color: "#000", WebkitTextStroke: `${2 * o}px #000` }}><span style={wide}>{card.text}</span></div>
-      <div style={{ ...common, color: "#ffffff" }}><span style={wide}>{card.text}</span></div>
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+        {/* Hard unblurred drop shadow layer */}
+        <g transform={`translate(${cx + sx}, ${by + sy}) scale(${st.stretch}, 1)`}>
+          <text {...textProps} fill="#000000" stroke="#000000" strokeWidth={strokeW} paintOrder="stroke fill">{card.text}</text>
+        </g>
+        {/* Crisp rounded black outline + pure white fill */}
+        <g transform={`translate(${cx}, ${by}) scale(${st.stretch}, 1)`}>
+          <text {...textProps} fill="#ffffff" stroke="#000000" strokeWidth={strokeW} paintOrder="stroke fill">{card.text}</text>
+        </g>
+      </svg>
     </AbsoluteFill>
   );
 };

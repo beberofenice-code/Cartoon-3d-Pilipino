@@ -35,62 +35,42 @@ yard; those are now taken. Each new video picks places no earlier video used (`L
 the reference does. See `references/LOCATIONS.md` and `templates/ninong/locations.ts`.
 
 ## 2. Characters
-- **Head:** big bean or egg shape, h/w ~1.0-1.1, about 40 % of body height (adults are ~2.5 head-heights tall, kids
-  ~2). Skin a warm tan #dea977-#efbc76 with a soft darker gradient toward the jaw. Thick near-black brown outline
-  #281f25, about 5 px at 720 wide, heavier at the bottom.
-- **Hair:** solid black with a **scalloped or bumpy edge** (men's short hair), long hair with a few grey streaks
-  for women, pigtails with bows for girls, a grey bun for lola. Men have a small cluster of **stubble dots** in front
-  of each ear.
-- **Eyes:** default = two small black vertical ovals. Surprise = big white circles with black pupils. Happy = ^ arcs.
-  Heavy black brows carry the attitude (smug, suspicious, annoyed). Pink blush ovals on kids and women only. Small
-  mouth line; an open mouth is dark with a pink tongue.
-- **Body:** one rounded capsule torso with no neck, shaded clothing as a texture: stripes, a polo with a white collar
-  bow, a dress with a belt and a square buckle, an apron, a basketball jersey. Clothes carry small details (pocket,
-  buttons, chain necklace).
-- **Limbs:** thin black stick legs and arms, black oval feet, black mitten hands. Wide planted stance, small knee
-  bends, hands on hips, finger pointing.
-- **Lighting:** cards are lit by the scene (soft gradient, warm key), cast real ground shadows, and get rim light at
-  golden hour.
-- **Cast mix in one short:** lead adult (30-40), comadre/kumare, lola, two or three kids, a teen. Everyone wears
-  everyday Pinoy clothes, nothing costume-like.
+- **Head:** wide bean / horizontal-egg shape (`w/h ~1.16`, `headW = 1.14`, `headH = 0.98`, slightly flattened Z `0.85`), about 40 % of body height (adults ~2.45 HH, teens ~2.55 HH, kids ~2.0 HH). Warm tan skin (`#f2c896`–`#ae7244`) with a soft darker bottom-jaw gradient. Thick uniform dark brown-black outline `#251b1e` (`OUTLINE_W = 0.044`, ~5–6 px at 720 wide).
+- **Hair:** matte dark-charcoal/black 3D cap (`#1c171b`–`#322422`, ZERO plastic Phong specular blobs) with **hand-painted curved horizontal comic shine arcs** along the crown, scalloped/bumpy edges for short men's cuts, long waves or buns/ponytails for women, pigtails with bows for girls, grey buns/balding cuts for seniors, plus 13 hairstyles total (`scallop`, `sidepart`, `crew`, `spiky`, `curly`, `ahoge`, `bun`, `long`, `ponytail`, `pigtails`, `bob`, `balding`, `bald`). Men may carry neat 2×3 **temple stubble** clusters or chin stubble.
+- **Eyes & Expressions:** default = tall black vertical ovals; `surprised` = huge touching white circles with dark pupils; `excited` = big glossy eyes with double sparkles & double outer lashes; `happy` = bold `^ ^` arcs; `smug`/`annoyed` = straight-top half-lids with heavy brows; `laugh` = squinted arcs + wide open tongue mouth + head tilt; `worried`/`sad`/`sleepy` + `grit` teeth mouth. Feathered radial pink blush on kids and women.
+- **Body:** rounded pear-bell torso (`torsoR = 0.43`, Z `0.82`) with no neck, matte toon shading plus a **painted vertical white rim-gloss highlight** along the torso flanks, and crisp inked garment details (collars, buttons, plackets, pockets, pens, belt buckles, aprons, sashes, stethoscopes, laces, embroidery).
+- **Limbs & Feet:** crisp dark curved tube arms and legs, dark mitten hands, sleek tapered flat L-shaped cartoon feet (`FOOT_GEO`) resting on a soft elliptical ground contact shadow disc.
+- **Lighting:** characters use a custom matte toon shader (`charToonMat` on `MeshLambertMaterial`) so skin, hair, and clothes stay vibrant under noon, afternoon, golden, interior, and night light while taking scene tint and casting real shadows.
+- **Story-driven wardrobe (never copy the reference's outfits):** clothing ALWAYS depends on what story is being made — role, setting, weather, and occasion (`18` `Top` styles: `tee`, `polo`, `dress`, `apron`, `jersey`, `blouse`, `sando`, `barong`, `hoodie`, `uniform`, `jacket`, `vest`, `duster`, `school`, `scrubs`, `filipiniana`, `beach`, `raincoat`, plus `8` hats and props).
 
 ## 2b. How the characters are built (from the motion clips)
-Implemented in `templates/ninong/character.ts`; test renders are in `references/ninong/ours/`.
-- 3D toon models: a capsule torso (clothing texture with a soft gradient and a specular sheen), an egg-shaped head
-  with a drawn face decal, curved tube arms and legs in near-black, mitten hands and oval feet.
-- The ink outline is part of the character (inverted-hull or screen-space), thick and dark brown-black, and stays
-  constant while the character turns.
-- Faces are swapped 2D drawings (eyes, brows, mouth layers) on the head, so expressions switch instantly.
-- Hair is a 3D shell with a scalloped silhouette and painted strands that turns with the head.
-- They cast real shadows and receive the scene light.
+Implemented in `templates/ninong/character.ts`; verified test renders and side-by-sides are in `references/ninong/ours/` (`char_vs_reference.png`, `char_turnaround.png`, `char_expressions.png`, `char_walk.png`, `char_motion_frames.png`).
+- 3D toon models: pear-bell capsule torso (high-res painted clothing texture with crisp outlines and vertical flank gloss highlight), wide bean head with 2048×1024 painted face canvas, curved tube arms and legs, mitten hands, tapered L-shaped flat feet, and soft contact shadow disc.
+- The bold dark ink outline (`#251b1e`) is built into the character via inverted-hull meshes (`withOutline`), preserving alpha-cutout masks on the hair shell so hair outlines never bleed across the face opening while the character turns.
+- Faces are swapped 2D drawings (eyes, brows, mouth, blush, stubble, glasses, wrinkles) on the head, so expressions switch cleanly in a single frame.
+- Hair is a matte 3D shell with scalloped/puffed silhouette and painted curved highlight arcs that turns with the head.
+- Characters cast real ground shadows, stay on layer `NOINK` so world ink never double-outlines them, and pick up warm practical lights at night/interior.
 
-## 2c. Our cast library (story-driven)
-- Never a fixed cast: each script's `## Cast` lines make the characters (`templates/ninong/cast_ph.ts`). The role
-  picks the outfit and props of a Filipino archetype; the traits pick body, hair, face, hat, props, skin, colours.
-- Reference sheets of our designs: `references/ninong/ours/cast_roles.png` (all 36 roles, both genders where it
-  applies), `cast_story_lechon.png`, `cast_story_bangka.png`.
-- Variety rules: adults ~2.3 HH, teens ~2.45 HH (longer legs), kids 2.0 HH with big shiny eyes, seniors stoop
-  ~4° with grey hair and wrinkles; no two cast members share gender + age + hair + main colour.
+## 2c. Our cast library (story-driven cast & clothing)
+- Never a fixed cast and never reference-locked clothing: each script's `## Cast` lines PLUS the story's `occasion` and `setting` build the cast (`templates/ninong/cast_ph.ts`, `castFromStory(entries, { seed, occasion, setting })`).
+- **38 Filipino archetypes** (`ARCHETYPES`: tindera/tindero, driver, kapitan, kagawad, tanod, guro, estudyante, bata, teen, nanay, tatay, lola, lolo, marites, tambay, mangingisda, magsasaka, vendor, nurse, doktor, barbero, kusinero, guard, karpintero, ofw, rider, player, vlogger, tita, tito, kuya, ate, pulis, pari, opisina, musiko, kapitbahay).
+- **Automatic story-context wardrobe adaptation (`applyStoryWardrobe`)**: when a character's outfit isn't pinned by a job uniform or explicit script trait, everyday attire adapts to the story — tropical `beach` shirts / `sando` / `sunhat` at the coast, bright `raincoat` / `jacket` in rainy or storm stories, `hoodie` / `jacket` / `bonnet` in cold mountain stories, `barong` / `filipiniana` / `dress` / `sash` at weddings, church, Buwan ng Wika, or graduations, `school` uniforms in classrooms, and `jersey` at barangay ligas.
+- Reference sheets: `references/ninong/ours/cast_roles.png` (all 55 archetype gender variants), `cast_story_lechon.png`, `cast_story_bangka.png`.
+- Variety rules: adults ~2.45 HH, teens ~2.55 HH (longer legs), kids ~2.0 HH with big shiny eyes, seniors stoop ~4° with grey hair and wrinkles; no two cast members share gender + age + hair + main colour.
 
 ## 3. Colour and light (measured over the 19 stills)
-- Luma median 0.58 (0.49-0.78), p5 0.13, p98 0.91. HSV saturation median 0.52: brighter and more saturated than
-  the bridge (0.43-0.54 luma).
-- **Tropical noon** is the default: high sun (el 60-70°), short hard shadows, sky #1e8de4 → #3599f3 at the horizon
-  (the horizon is barely lighter: the sky stays strongly blue), very little haze.
-- **Afternoon** for the middle of a story: longer warm shadows, a peach tint on the ground.
-- **Interior / shade** (porch, sala): flat soft light, walls are their own colour, no blue cast, a light green or
-  mint bounce.
-- **Night** (time jump): navy #1c2448 sky, a lit parol and string lights with bloom, warm pools on the table.
-- Grade: clean and punchy, no crushed blacks except the ink, no film grain.
+- Reference target: Luma median `0.583` (`0.49`–`0.78`), `p05` `0.129`, `p95` `0.890`, HSV saturation median `0.518` (verified on our renders: `Y p50 = 0.58–0.63`, `Sat50 = 0.45–0.62`, side-by-side in `references/ninong/ours/world_vs_reference.png`).
+- **Bright pastel world shading (`WORLD_TUNE_PH` + `WORLD_LIGHT_U`):** shaded walls stay saturated pastel (like the reference's mint wall `#51a689` in shade), never murky grey-brown, while still receiving real hard sun shadows.
+- **Tropical noon** (default): high sun (el ~62°), short crisp shadows, sky `#1e8de4` → `#42a2fc` at the horizon (stays saturated blue), flat white puffy clouds (`cloudTex`), lush green distant hills (`#5cc076`).
+- **Afternoon / Golden:** longer warm shadows, peach/amber sky gradient (`#d97a98` → `#ffc486`), warm shade tint `#f4d2bc`.
+- **Interior / Shade:** clean bright flat light with subtle fluorescent ceiling glow and soft warm practical lamp fill; walls keep their true pastel hue.
+- **Night (time jump):** deep navy sky (`#081b4b`), glowing HDR parol stars, string lights, Ferris wheel cars, or overhead court fixtures with bloom, PLUS **warm practical `PointLight`s** (`WORLD_TUNE_PH.night`) lighting the foreground and actors warmly so night scenes stay readable and vivid.
+- Grade: clean Neutral tone mapping (`exposure ~1.04`), crisp saturation, no crushed blacks except ink, no film grain.
 
-## 4. World ink and textures
-- 3D geometry gets dark lines on silhouettes and big creases, thinner than the character ink: about 2 px at 540
-  wide, colour #2a2420. Texture seams (tiles, hollow-block lines) are painted in, not inked.
-- Hand-painted textures with grunge: water stains at the foot of walls, chipped paint, tile patterns, wood grain on
-  benches and doors. Colours are flat but have a soft painted gradient.
-
-- Implemented in `templates/ninong/world_ph.ts` (kit + 8 hand layouts + generic fallback) and `templates/ninong/paint_ph.ts`
-  (hollow block, plaster, dirt, concrete, tiles, corrugated roof, wood, shop fronts with diamond grills, signs, court floor, sky).
+## 4. World ink, textures, and unique story places
+- **Whisper-thin world ink vs bold character ink:** the reference 3D world does NOT carry thick black cartoon outlines — world ink (`InkPass` in `engine.ts`) is kept whisper-thin (`widthNear: 2.2 * px`, `widthFar: 1.1 * px`, `strength: 0.34`, `#2b2024`) on architectural silhouettes/creases only, while palms, banana/pine trees, signs, banderitas, clouds, and characters sit on `NOINK`. This makes the bold-inked characters pop forward cleanly just like the reference.
+- **Clean pastel hand-painted textures (`templates/ninong/paint_ph.ts`):** hollow block (subtle mortar + speckles + optional two-tone dado), plaster (optional dado with non-repeating vertical UV), warm golden sand dirt (`#f9d682`) with beveled stepping slabs & grass tufts, concrete, ceramic tiles (`leaf`, `star`, `check`), corrugated roofs, wood grain, shop facades with white-mullioned blue glass or diamond-lattice grills, signs, basketball court floor, plus biome textures (`sawali`, `adobeStone`, `waterTex`, `ricePaddy`, `chalkboardTex`).
+- **40 bespoke 3D places + custom story places (`templates/ninong/world_ph.ts`):** ALL 40 catalogue `LocId`s have dedicated hand-built 3D layouts (street, sari-sari, barberya, karinderya, palengke, tricycle terminal, jeepney stop, basketball, covered court, piyesta kalye, beach/dalampasigan, bukid, bundok, simbahan, silid-aralan, ospital, perya, bahay kubo, rooftop, resort, condo, construction, sementeryo, talon, ilog, hagdan palayan, tulay kawayan, etc.), AND stories can invent brand-new places via `story.customPlaces` (`CustomPlaceSpec`) so every video truly has unique places driven by its story. Showcase: `references/ninong/ours/world_places.png`.
 
 ## 5. Camera movement (measured with feature tracking on cam1-cam8, 540x960, 30 fps)
 Tool: ORB features + a similarity fit per frame pair (pan in px/frame at 540 wide, zoom in %/frame, roll in °/frame).
@@ -149,8 +129,7 @@ whips 80-130 px/f.
 - **Captions ON, exactly like the reference** (measured on the stills, implemented in `templates/ninong/Captions.tsx`):
   - Font: a heavy grotesque sans. Match: **Inter Black (900) stretched to 110 % width**. Rendered in Chromium over
     env1.jpg, "Labing-apat" has the same width (±2 px), height and baseline as the reference.
-  - White #ffffff fill, solid black outline ~4 px (at 1080 wide) outside the glyph, plus a hard black drop shadow
-    offset +3/+4 px down-right with no blur.
+  - White `#ffffff` fill, smooth round-join black outline (`5 px` outside the glyph at 1080 wide, rendered via SVG `<text strokeLinejoin="round" paintOrder="stroke fill">` so there are zero miter spikes), plus a hard unblurred black drop shadow offset `+3.5/+4.5 px` down-right.
   - Size: cap height 2.4 % of the frame height (font-size 64 px at 1920).
   - Position: centred horizontally, **baseline at 71.5 % of the height** (y = 1373 at 1920), the same for every word.
   - Text as spoken: normal case, punctuation kept ("ni Jojo.", "Christmas!", "QR code.", "Labing-apat").

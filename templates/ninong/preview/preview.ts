@@ -5,16 +5,16 @@ const mode = q.get("mode") ?? "lineup";
 const W = +(q.get("w") ?? 1080), H = +(q.get("h") ?? 1920);
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-r.toneMapping = THREE.NeutralToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.04; r.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(r.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color("#3599f3");
-const sun = new THREE.DirectionalLight("#fff6e6", 2.6); sun.position.set(4, 9, 6); sun.castShadow = true;
+scene.background = new THREE.Color("#3b9df8");
+const sun = new THREE.DirectionalLight("#fff8eb", 2.05); sun.position.set(4, 9, 6); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); sun.shadow.bias = -0.0005;
-scene.add(sun, new THREE.HemisphereLight("#d6ecff", "#e8c98a", 1.1));
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: "#f0cf8a", roughness: 1 }));
+scene.add(sun, new THREE.HemisphereLight("#d8f0ff", "#f3d89c", 1.45));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: "#f6d88b", roughness: 1 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-const wall = new THREE.Mesh(new THREE.BoxGeometry(30, 3, 0.3), new THREE.MeshStandardMaterial({ color: "#f6d178", roughness: 1 }));
+const wall = new THREE.Mesh(new THREE.BoxGeometry(30, 3, 0.3), new THREE.MeshStandardMaterial({ color: "#fae194", roughness: 1 }));
 wall.position.set(0, 1.5, -3); wall.receiveShadow = true; scene.add(wall);
 const cam = new THREE.PerspectiveCamera(35, W / H, 0.1, 100);
 const P = PRESETS;
@@ -35,8 +35,11 @@ if (mode === "lineup") {
 } else if (mode === "faces") {
   const ex: any[] = ["neutral", "happy", "excited", "surprised", "smug", "annoyed", "worried", "laugh", "sad", "sleepy"];
   const who = [P.boyet, P.nora, P.cora, P.tambay, P.bunso];
-  ex.forEach((e, i) => add(who[i % 5], (i % 5) * 1.15 - 2.3, Math.floor(i / 5) * -2.2, { t: 0.3, expr: e, talking: false }));
-  cam.position.set(0, 2.2, 7.5); cam.lookAt(0, 1.2, -1); cam.fov = 38;
+  ex.forEach((e, i) => {
+    const row = Math.floor(i / 5), col = i % 5;
+    add(who[col], col * 1.32 - 2.64 + row * 0.62, row * -1.85, { t: 0.3, expr: e, talking: false });
+  });
+  cam.position.set(0.28, 2.85, 8.2); cam.lookAt(0.28, 1.05, -0.9); cam.fov = 36;
 } else if (mode === "anim") {
   const t = +(q.get("t") ?? 0);
   // 0-2 s: Boyet walks in (profile -> turns to camera), Nora talks excitedly, kid reacts
@@ -46,7 +49,9 @@ if (mode === "lineup") {
   add(P.bunso, -0.05, -0.6, { t, expr: t < 1.6 ? "neutral" : "surprised", yaw: 0.2 });
   cam.position.set(-0.2 + t * 0.05, 1.3, 5.6 - t * 0.15); cam.lookAt(-0.2, 1.05, 0); cam.fov = 42;
 } else if (mode === "mcu") {
-  add(P.nora, 0, 0, { t: 0.3, expr: q.get("e") as any ?? "excited", gesture: "chest", yaw: 0.35, talking: true });
+  const whoKey = (q.get("who") ?? "nora") as keyof typeof P;
+  const spec = P[whoKey] ?? P.nora;
+  add(spec, 0, 0, { t: 0.3, expr: q.get("e") as any ?? "excited", gesture: (q.get("g") as any) ?? "chest", yaw: +(q.get("yaw") ?? 0.35), talking: q.get("talk") !== "0" });
   cam.position.set(0.1, 1.25, 2.6); cam.lookAt(0, 1.15, 0); cam.fov = 40;
 }
 cam.updateProjectionMatrix();

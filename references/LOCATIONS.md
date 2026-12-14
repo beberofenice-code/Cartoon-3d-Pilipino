@@ -11,9 +11,11 @@ reference, with its places, region and occasion.
    Piyesta, Cordillera / ordinary day, Cebu coast / Sinulog, Metro Manila / payday, Bicol / Undas, Davao / graduation.
    The occasion decides the decor (parol and Christmas lights only for Pasko, banderitas and arches for Piyesta,
    candles for Undas...).
-3. When fewer than 8 unused places are left, **add new presets** to `EXTRA` in `templates/ninong/locations.ts`
-   (a new place, or a new regional take: Ilocos sand dunes, Vigan stone street, Siargao surf shack, Manila
-   estero bridge...). Never rename a used place to get around the rule.
+3. **All 40 catalogue places have bespoke 3D layouts** in `templates/ninong/world_ph.ts` (no dull generic box fallback),
+   AND any story can define brand-new one-off places directly in `story.json` via `customPlaces` (`CustomPlaceSpec`:
+   biome, palette, sign text, props, lighting, outdoor/indoor). When fewer than 8 unused catalogue places are left,
+   also add new presets to `EXTRA` in `templates/ninong/locations.ts` (e.g. Ilocos sand dunes, Vigan stone street,
+   Siargao surf shack, Manila estero bridge...). Never reuse or rename a used place to get around the rule.
 
 Workflow:
 ```

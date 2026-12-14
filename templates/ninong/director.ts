@@ -10,6 +10,7 @@
 import type { CharState, Expr, Gesture } from "./character";
 import type { LocId } from "./locations";
 import type { LightPH } from "./lights_ph";
+import type { CustomPlaceSpec } from "./world_ph";
 import { camPlan, frame, type Cam, type CamPlan, type Seg, type V3 } from "./camera_ph";
 
 export type StoryLine = {
@@ -19,11 +20,15 @@ export type StoryLine = {
   fx?: { sparkle?: string[]; sweat?: string[] };
 };
 export type StoryShot = {
-  loc: LocId; light?: LightPH; who: string[]; lines: StoryLine[];
+  loc: LocId | string; light?: LightPH; who: string[]; lines: StoryLine[];
   walk?: { who: string; from: number; to: number; at?: [number, number] };   // mark indices; at = fraction of the shot
   cam?: { start?: "wide" | "group" | "mcu"; segs?: Seg[] };                 // optional hand override
 };
-export type Story = { title: string; region: string; occasion: string; voice?: string | null; cast: string[]; shots: StoryShot[] };
+export type Story = {
+  title: string; region: string; occasion: string; voice?: string | null;
+  cast: string[]; shots: StoryShot[];
+  customPlaces?: Record<string, CustomPlaceSpec>;                            // brand-new story-specific places
+};
 export type StoryWord = { w: string; s: number; e: number; shot: number; line: number; who: string };
 
 export type TLine = StoryLine & { a: number; b: number; punchF?: number };

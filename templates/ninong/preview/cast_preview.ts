@@ -6,7 +6,7 @@ import scriptMd from "../../SCRIPT_example_ninong.md";
 const q = new URLSearchParams(location.search), mode = q.get("mode") ?? "arch";
 const W = 300, H = 520;
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-r.setSize(W, H); r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; document.body.appendChild(r.domElement);
+r.setSize(W, H); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.04; r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; document.body.appendChild(r.domElement);
 let list: { label: string; spec: CharSpec; yaw?: number; expr?: any; gesture?: any }[] = [];
 if (mode === "arch") {
   const entries: CastEntry[] = [];
@@ -17,11 +17,12 @@ if (mode === "arch") {
   }
   list = castFromStory(entries, { seed: "catalogue" }).map((c) => ({ label: c.name, spec: c.spec }));
 } else if (mode === "story") {
-  list = castFromStory(parseCast(scriptMd), { seed: "Ako Na ang Bahala sa Lechon" }).map((c) => ({ label: `${c.name} · ${c.archetype}`, spec: c.spec }));
-  (window as any).castJson = castFromStory(parseCast(scriptMd), { seed: "Ako Na ang Bahala sa Lechon" });
+  const opts = { seed: "Ako Na ang Bahala sa Lechon", occasion: "Piyesta", setting: "barberya karinderya sari_sari palengke basketball piyesta_kalye" };
+  list = castFromStory(parseCast(scriptMd), opts).map((c) => ({ label: `${c.name} · ${c.archetype}`, spec: c.spec }));
+  (window as any).castJson = castFromStory(parseCast(scriptMd), opts);
 } else if (mode === "story2") {
   const md = `## Cast\n- Lola Pacing | lola, uban, tungkod | 78\n- Kiko | estudyante, salamin, apo ni Lola Pacing | 15\n- Ate Joy | nurse, nakapusod | 26\n- Kap Dado | kapitan, bigote, barong | 61\n- Mang Celso | mangingisda, moreno, salakot | 55\n- Bea | vlogger, pink, ponytail | 19 | f\n- Tanod Rey | tanod, matangkad | 40\n- Popoy | bata, kulot | 7 | m\n`;
-  list = castFromStory(parseCast(md), { seed: "Ang Huling Bangka" }).map((c) => ({ label: `${c.name} · ${c.archetype}`, spec: c.spec }));
+  list = castFromStory(parseCast(md), { seed: "Ang Huling Bangka", occasion: "ordinary day", setting: "dalampasigan pantalan" }).map((c) => ({ label: `${c.name} · ${c.archetype}`, spec: c.spec }));
 }
 const tiles: string[] = [];
 for (const it of list) {

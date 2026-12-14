@@ -1,11 +1,13 @@
 // Renders any frame of a Ninong short from story.json + words.json (no React; Ninong.tsx wraps it for Remotion).
-// One three.js scene per place (buildSet), the story's cast built by castFromStory, one camera plan for the whole
-// video (director.ts), the world ink pass (ink.ts, characters carry their own outline on the NOINK layer), emissive
-// bloom and NEUTRAL tone mapping. Crossfades draw the outgoing place on canvas A and the incoming one on canvas B.
+// One three.js scene per place (buildSet, supporting all 40 catalogue places + story.customPlaces), story-driven
+// cast & wardrobe (castFromStory with occasion + setting context), one continuous camera plan (director.ts),
+// reference-calibrated whisper-thin world ink (bold outlines stay on characters on the NOINK layer), HDR emissive
+// bloom, and NEUTRAL tone mapping. Crossfades draw outgoing place on canvas A and incoming place on canvas B.
 import * as THREE from "three";
 import { EffectComposer, RenderPass, EffectPass, ToneMappingEffect, ToneMappingMode, BloomEffect, BlendFunction } from "postprocessing";
 import { InkPass, NOINK } from "./ink";
-import { buildSet, applyLight, type BuiltSet } from "./world_ph";
+import { buildSet, applyLight, WORLD_LIGHT_U, type BuiltSet } from "./world_ph";
+import { WORLD_TUNE_PH } from "./lights_ph";
 import { Character, type CharSpec } from "./character";
 import { castFromStory, parseCast } from "./cast_ph";
 import { frame as framing, checkCam, type Cam, type CamReport } from "./camera_ph";
@@ -13,8 +15,6 @@ import { timeline, stageShot, directCamera, actorState, shotAt, type Story, type
 import type { CamPlan } from "./camera_ph";
 
 type Place = { key: string; set: BuiltSet; scene: THREE.Scene; chars: Map<string, Character>; litFor: number };
-// one composer per canvas, shared by every place (the scene is swapped in before each render): GPU memory stays
-// flat however many places the video visits
 type View = { r: THREE.WebGLRenderer; cam: THREE.PerspectiveCamera; canvas: HTMLCanvasElement; comp?: EffectComposer; rp?: RenderPass; ink?: InkPass };
 
 export class NinongEngine {
@@ -22,19 +22,25 @@ export class NinongEngine {
   readonly plan: CamPlan;
   readonly openAt: number[];
   readonly staged: Staged[];
-  readonly report: CamReport;                // checkCam of the directed camera (warnings also go to the console)
+  readonly report: CamReport;
   readonly specs = new Map<string, CharSpec>();
   readonly A: View; readonly B: View;
   private places = new Map<string, Place>();
 
   constructor(readonly story: Story, words: StoryWord[], readonly W: number, readonly H: number, fps = 30) {
     this.tl = timeline(story, words, fps);
-    // the cast: from the story's own cast lines (same title -> same people); anyone unlisted becomes a neighbour
-    const cast = castFromStory(parseCast("## Cast\n" + story.cast.join("\n")), { seed: story.title });
+    // Story-driven cast & wardrobe: occasion + locations + region guide everyday outfits automatically!
+    const setting = `${story.region} ${story.shots.map((s) => s.loc).join(" ")}`;
+    const castOpts = { seed: story.title, occasion: story.occasion, setting };
+    const cast = castFromStory(parseCast("## Cast\n" + story.cast.join("\n")), castOpts);
     for (const c of cast) this.specs.set(c.name, c.spec);
     const extra = [...new Set(story.shots.flatMap((s) => s.who))].filter((w) => !this.specs.has(w));
-    if (extra.length) for (const c of castFromStory(extra.map((name) => ({ name })), { seed: story.title + "+" })) this.specs.set(c.name, c.spec);
-    // places and staging
+    if (extra.length) {
+      for (const c of castFromStory(extra.map((name) => ({ name })), { ...castOpts, seed: story.title + "+" })) {
+        this.specs.set(c.name, c.spec);
+      }
+    }
+    // Places and staging
     this.staged = this.tl.shots.map((sh) => {
       const pl = this.place(sh.key, sh.loc, sh.light);
       const heights = sh.who.map((w) => this.specs.get(w)!.height);
@@ -60,18 +66,16 @@ export class NinongEngine {
   private place(key: string, loc: Story["shots"][number]["loc"], light?: Story["shots"][number]["light"]): Place {
     let p = this.places.get(key);
     if (p) return p;
-    const set = buildSet(loc, { occasion: this.story.occasion, light, seed: 1 + this.places.size });
+    const custom = this.story.customPlaces?.[loc];
+    const set = buildSet(loc, { occasion: this.story.occasion, light, seed: 1 + this.places.size, custom });
     const scene = new THREE.Scene(); scene.add(set.root);
     p = { key, set, scene, chars: new Map(), litFor: -1 };
     this.places.set(key, p);
     return p;
   }
 
-  /** raycast from the look point toward the camera against the set (layer 0 only: sky, bunting, people excluded) */
   private clearance(p: Place) {
     const rc = new THREE.Raycaster(); rc.layers.enableAll(); p.set.root.updateMatrixWorld(true);
-    // everything in the set counts (walls, roofs, props, bunting and lights on the NOINK layer) except the sky dome,
-    // clouds and hills (anything bigger than 60 m across)
     const solid: THREE.Object3D[] = [];
     p.set.root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry) return; m.geometry.computeBoundingSphere(); if (m.geometry.boundingSphere!.radius * Math.max(m.scale.x, m.scale.y, m.scale.z) < 30) solid.push(m); });
     const o = new THREE.Vector3(), d = new THREE.Vector3();
@@ -85,11 +89,17 @@ export class NinongEngine {
 
   private composer(p: Place, v: View) {
     if (!v.comp) {
-      const px = this.H / 1920;                                   // pixel sizes are specified at 1080x1920
+      const px = this.H / 1920;
       v.comp = new EffectComposer(v.r, { frameBufferType: THREE.HalfFloatType, multisampling: 4 });
       v.rp = new RenderPass(p.scene, v.cam); v.comp.addPass(v.rp);
-      v.ink = new InkPass(p.scene, v.cam, { color: "#2a2420", widthNear: 8.0 * px, widthFar: 4.8 * px, depthLo: 0.01, depthHi: 0.03 }); v.comp.addPass(v.ink);
-      const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.45, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, radius: 0.6 });
+      // Reference-matched whisper-thin subtle world accent lines: keeps bright pastel 3D world clean & airy
+      // (env2/env3/main1), letting the bold-inked characters on NOINK pop cleanly off the set!
+      v.ink = new InkPass(p.scene, v.cam, {
+        color: "#2b2024", strength: 0.34, widthNear: 2.2 * px, widthFar: 1.1 * px,
+        creaseScale: 0.65, depthLo: 0.015, depthHi: 0.04, concaveGain: 0.35,
+      });
+      v.comp.addPass(v.ink);
+      const bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.48, luminanceThreshold: 1.05, luminanceSmoothing: 0.22, mipmapBlur: true, radius: 0.62 });
       v.comp.addPass(new EffectPass(v.cam, bloom, new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL })));
       v.comp.setSize(this.W, this.H, false);
     }
@@ -104,14 +114,20 @@ export class NinongEngine {
     return c;
   }
 
-  /** pose shot i's place for frame f and render it through view v with camera k */
   private draw(i: number, f: number, k: Cam, v: View) {
     const st = this.staged[i], sh = st.shot, p = this.places.get(sh.key)!;
+    const light = sh.light ?? p.set.light;
     v.cam.position.set(...k.pos); v.cam.up.set(0, 1, 0); v.cam.lookAt(...k.look); v.cam.rotateZ(k.roll);
     v.cam.fov = k.fov; v.cam.updateProjectionMatrix();
-    if (p.litFor !== i) {                                          // sun frozen per shot, set from its opening camera
+    if (p.litFor !== i) {
       const k0 = this.plan.at(this.openAt[i] + 1).cam, c0 = v.cam.clone(); c0.position.set(...k0.pos); c0.lookAt(...k0.look);
-      applyLight(p.scene, c0, sh.light ?? p.set.light, new THREE.Vector3(...st.pos[0])); p.litFor = i;
+      applyLight(p.scene, c0, light, new THREE.Vector3(...st.pos[0])); p.litFor = i;
+    } else {
+      // Keep shared stylized world shading uniforms synced during crossfades between different times of day
+      const T = WORLD_TUNE_PH[light];
+      WORLD_LIGHT_U.uShadeFloor.value = T.shadeFloor;
+      WORLD_LIGHT_U.uSunBoost.value = T.sunBoost;
+      WORLD_LIGHT_U.uShadeTint.value.set(T.shadeTint);
     }
     for (const [who, c] of p.chars) c.root.visible = sh.who.includes(who);
     sh.who.forEach((who, a) => {
@@ -121,7 +137,6 @@ export class NinongEngine {
     this.composer(p, v).render();
   }
 
-  /** drop the shadow maps of places that are not on screen */
   private trim(keep: string[]) {
     for (const p of this.places.values()) {
       if (keep.includes(p.key) || p.litFor < 0) continue;

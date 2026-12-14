@@ -26,10 +26,10 @@ The style references are studied privately (`references/ninong/` for the current
 
 User rules that apply:
 - Language: Filipino (Tagalog) or natural Taglish, with short in-character dialogue lines.
-- Captions ON, exactly like the reference: `templates/ninong/Captions.tsx` (Inter Black 900 at 110 % width, 64 px at 1920, white with a 4 px black outline and a hard +3/+4 px black shadow, baseline at 71.5 % of the height, 1-2 words per card, hard swaps, timed to words.json). Do not restyle it. No other labels.
+- Captions ON, exactly like the reference: `templates/ninong/Captions.tsx` (Inter Black 900 at 110 % width, 64 px at 1920, pure white with a smooth round-join 5 px black SVG outline and hard +3.5/+4.5 px black drop shadow, baseline at 71.5 % of the height, 1-2 words per card, hard swaps, timed to words.json). Do not restyle it. No other labels.
 - Voice: one steady narrator tone; character lines may be voiced separately.
 - Jokes are real, checked details (prices, customs, places), never made-up "facts".
-- Every new video uses places no earlier video used (`LEDGER.json`, `ledger.py check`), and a different region + occasion. Inside a video, move between places (`checkRoute` advice).
+- Every new video uses places no earlier video used (`LEDGER.json`, `ledger.py check`), and a different region + occasion. Inside a video, move between places (`checkRoute` advice). Never rely on the same location or the reference's clothing — places and outfits always depend on the story.
 - Standard mix: music +3 dB, SFX -6 dB, voice unchanged.
 - Final export 2K vertical: 1440x2560, `--scale 1.3333`.
 - Opus max verifies every check.
@@ -39,10 +39,10 @@ User rules that apply:
 ## Ninong pipeline (CURRENT): script → story.json → words.json → Remotion
 Everything is driven by two JSON files. Nothing is hand-keyed: the director works out staging, acting, camera moves and crossfades from the lines and the word timings.
 1. **Script** (`templates/SCRIPT_example_ninong.md` shows the format):
-   - Write a `## Cast` section: one line per character, `name | role, traits | age | m/f`. The cast comes from these lines (see Characters).
+   - Write a `## Cast` section: one line per character, `name | role, traits | age | m/f`. The cast and their story-adapted outfits come from these lines + the story's `occasion` and `setting` (see Characters).
    - Write the shot table with place, light and line. Run `ledger.py check` on the places.
-2. **story.json** (example: `templates/ninong/example/story.json`). It holds `title, region, occasion, voice, cast[]` (the cast lines) and `shots[]`. Each shot has:
-   - `loc` and `light`;
+2. **story.json** (example: `templates/ninong/example/story.json`). It holds `title, region, occasion, voice, cast[]` (the cast lines), optional `customPlaces` (`Record<string, CustomPlaceSpec>` for bespoke story-specific places beyond the 40 built-in 3D sets), and `shots[]`. Each shot has:
+   - `loc` (`LocId` or custom place key) and `light`;
    - `who`: the actors, in order (the first ones take the set's actor marks);
    - `lines[]`: each with `who` (a cast name or `narrator`), `text`, and optional `expr`, `gesture`, `punch` (the word that gets a snap zoom), `react` (listeners' expressions) and `fx` (sparkle/sweat);
    - optional `walk {who, from, to}` (mark indices);
@@ -53,13 +53,13 @@ Everything is driven by two JSON files. Nothing is hand-keyed: the director work
    - Register the composition as in `Root_ninong.tsx`: `<Composition component={Ninong} durationInFrames={ninongFrames(story, words)} fps={30} width={1080} height={1920} defaultProps={{ story, words }} />`.
    - Install the dependencies: `npm i remotion @remotion/cli @remotion/google-fonts three@0.169 postprocessing@6.36`.
 5. **What the engine does by itself** (`engine.ts` + `director.ts`):
-   - Builds each place once with `buildSet` and the cast with `castFromStory(seed = title)`.
+   - Builds each place once with `buildSet` (40 bespoke 3D layouts + `story.customPlaces`) and the cast with `castFromStory(entries, { seed: title, occasion, setting })` so clothing matches the story.
    - Stages the actors on the set marks, and turns listeners toward the speaker while the speaker plays to camera.
    - Drives mouths from the word times, and expressions, gestures and fx from the lines.
    - Directs one continuous camera plan (`camera_ph.ts`):
      - glide to the speaker's MCU, whip between speakers, snap on punch words;
      - narration holds that creep and arc every ~1.7 s;
-     - a 12 f crossfade on each place change, a continuous glide when two shots share a place;
+     - a 12 f crossfade on each place change (syncing per-world lighting uniforms), a continuous glide when two shots share a place;
      - a raycast keeps the camera in front of walls.
    - `checkCam` warnings go to the console. Captions come from words.json.
 6. **Render.** Draft: `npx remotion render src/index.tsx NinongShort out/draft.mp4 --scale=0.5`. Final: no `--scale`, or `--scale 1.3333` for 1440x2560.
@@ -129,56 +129,46 @@ Measured from `references/ninong/` (details in `references/NINONG_STYLE_BIBLE.md
   - A time jump ("Kinahapunan", "Kinagabihan") changes both the light and the place.
   - Ironic payoff, often a callback to the first place with the light changed.
   - Example: `templates/SCRIPT_example_ninong.md`.
-- **Locations (hard rule: new places every video):**
-  - Before writing the shot plan: `python scripts/ledger.py free` to see the unused places, pick the region + occasion, then `python scripts/ledger.py check --places <ids> --region ... --occasion ...` must print OK. Any reused place is an error: pick another or add a new preset to `EXTRA` in locations.ts.
-  - After the final render: `python scripts/ledger.py add --title ... --places ... --region ... --occasion ...` and commit LEDGER.json.
+- **Locations (hard rule: new places every video — NEVER reuse a location):**
+  - Every video's places depend on its story and must never repeat a place from an earlier finished video. Before writing the shot plan: `python scripts/ledger.py free` to see the unused places, pick the region + occasion, then `python scripts/ledger.py check --places <ids> --region ... --occasion ...` must print OK. Any reused place is an error: pick unused places or define brand-new one-off places via `story.customPlaces` (`CustomPlaceSpec`) / `EXTRA` in `locations.ts`.
+  - After the final render: `python scripts/ledger.py add --title ... --places ... --region ... --occasion ...` and commit `LEDGER.json`.
   - Copy `templates/ninong/locations.ts` and `templates/ninong/lights_ph.ts` next to the bridge files in `src/videos/<name>/`.
-  - Add `loc: LocId` (and an optional `light: LightPH`) to every `ShotDef` in story.ts.
-  - **3D places: use `templates/ninong/world_ph.ts`** (+ `paint_ph.ts` textures). `buildSet(loc, { occasion, seed, light })` returns `{ root, light, marks }`: add `root` to the scene (it is already placed at `LOCATIONS[loc].origin`), stand characters on `marks.actors[i]`, and start camera moves from `marks.cams.wide / ms / mcu` ([position, lookAt] in world coords). `background(light)` adds the sky dome, flat clouds and hills once per scene (NOINK layer); `applyLight(scene, cam, light, target)` sets sun, hemi light, fog and shadow box.
-  - 8 places are hand laid out (`BUILT_LAYOUTS`: barberya, karinderya, tricycle_terminal, sari_sari, palengke, basketball, piyesta_kalye, covered_court). Every other LocId gets a generic street or room from its palette and props: give a new video's main places a hand layout in `LAYOUTS` (they are short functions built from the kit: house, blockWall, gate, stall, counter, tricycle, palm, powerPole, bunting, parol...).
-  - Check a place before shooting it: `templates/ninong/preview/` world harness (`world_shoot.js "x@loc=...&cam=ms&light=golden&occ=Piyesta"`). Samples: `references/ninong/ours/world_places.png`.
-  - Bunting/flag props must not cast shadows (they print as dashed marks on the ground through the ink pass).
-  - world.ts/cast.ts/Bridge.tsx read `LIGHTS_PH[shot.light ?? LOCATIONS[shot.loc].light]` and `LOOK_PH[...]`.
+  - Add `loc: LocId | string` (and an optional `light: LightPH`) to every shot in `story.json` (and optional `customPlaces: Record<string, CustomPlaceSpec>` for bespoke story-specific places beyond the 40 built-in layouts).
+  - **3D places: use `templates/ninong/world_ph.ts`** (+ `paint_ph.ts` textures). `buildSet(loc, { occasion, seed, light, custom })` returns `{ root, light, marks }`: add `root` to the scene (placed at `LOCATIONS[loc].origin`), stand characters on `marks.actors[i]`, and start camera moves from `marks.cams.wide / ms / mcu` ([position, lookAt] in world coords). `background(light)` adds the sky dome, flat puffy clouds and rolling green hills once per scene (`NOINK` layer); `applyLight(scene, cam, light, target)` sets sun, hemi light, warm practical night/interior lamps, stylized pastel world lighting (`WORLD_LIGHT_U`), fog, and shadow box.
+  - **All 40 catalogue places have bespoke hand-built 3D layouts** (`BUILT_LAYOUTS`: all 40 `LocId`s — from `sari_sari`, `barberya`, `karinderya`, `palengke`, `tricycle_terminal`, `jeepney_stop`, `basketball`, `covered_court`, `piyesta_kalye` to `dalampasigan`, `bukid`, `bundok`, `simbahan`, `silid_aralan`, `ospital`, `perya`, `bahay_kubo`, `rooftop`, `resort`, `condo`, `construction`, `sementeryo`, `ilog`, `talon`, `hagdan_palayan`, `tulay_kawayan`, etc.) PLUS `customLayout()` for `story.customPlaces`.
+  - Check a place before shooting it: `templates/ninong/preview/world_preview.ts` (`?loc=...&cam=wide&light=golden&occ=Piyesta&storyCast=1`). Samples: `references/ninong/ours/world_places.png` and `world_vs_reference.png`.
+  - Palms, banana/pine trees, signs, and bunting sit on `NOINK` and bunting casts no shadows so nothing gets smudged by world ink.
   - `checkUnique(places, ledger, {region, occasion})` is the same hard check in code. `checkRoute(SHOTS)` is advice within the video (≥3 places, ≤50 % each, ≤20 s per stay, a time-of-day change).
-  - Place changes: a whip pan, a push through a gate, door or window, or an 8 f crossfade. Keep the tropical background layers (blue sky, flat clouds, hills, palms, wires); the decor (parol, bunting, candles) follows the video's occasion.
-- **Characters** (replace the bridge's flat cards; see NINONG_STYLE_BIBLE.md 2, 2b, 5b):
-  - **Use `templates/ninong/character.ts`** (built and render-tested; see `references/ninong/ours/`). `new Character(spec)` builds one from a `CharSpec` (height, skin, hair style, outfit, stubble, blush, glasses...). Each frame, call `update({ t, yaw, headYaw, walk, talking, expr, mouth, gesture, laugh, sparkle, sweat })`. Talking mouths (12 shapes/s), blinks, idle sway, the walk cycle, gestures and the sparkle/sweat effects are all handled inside.
-  - Wiring into the bridge engine: replace the billboard actors from cast.ts with `Character` instances. Place each by `root.position`, call `setLayer(NOINK)` so the world ink pass doesn't outline them twice, and drive `talking` from words.json (true while that character's lines are spoken). `handWorld(side)` gives the hand position for props.
-  - **The story decides the cast.** Every script has a `## Cast` section with one line per character: `- name | role, traits | age | m/f`. Roles and traits can be Tagalog or English, for example `- Mang Tonyo | tricycle driver, matangkad, payat, bigote, bimpo | 52`.
-    - `castFromStory(parseCast(scriptMd), { seed: title })` (in `templates/ninong/cast_ph.ts`) turns those lines into `CharSpec`s.
-    - The role picks one of 36 Filipino archetypes (`ARCHETYPES`): tindera, tricycle driver, kapitan, tanod, guro, estudyante, bata, lola/lolo, marites, tambay, mangingisda, magsasaka, vendor, nurse/BHW, doktor, barbero, kusinero, guard, karpintero, OFW, rider, player, vlogger, tita/tito, kuya/ate, pulis, pari, and others.
-    - The traits set body (mataba/payat/matangkad/pandak), hair (kalbo, panot, kulot, mahaba, ponytail, pusod, uban), face (salamin, bigote, balbas, nunal, kulubot), hats (sumbrero, salakot, hard hat, headband), props (bimpo, bag, tungkod), skin (moreno/maputi), clothes colour (pula, asul, dilaw...), pattern (striped, plaid, floral, polka) and top (barong, sando, hoodie, uniform, bestida...).
-    - Whatever the script doesn't say comes from the seed, so the same script always gives the same cast. Cast members get different colours and hair so nobody looks alike. Use `look: {...}` to pin any field by hand, and read `notes` for roles that matched no archetype.
-    - Check the cast before shooting with `templates/ninong/preview/cast_preview.ts` (`mode=story`). Examples: `references/ninong/ours/cast_roles.png` (all roles), `cast_story_lechon.png` and `cast_story_bangka.png` (two stories, two different casts).
-    - New CharSpec options: `age` (kid/teen/adult/senior: teens get longer legs, seniors stoop), hair `ponytail/curly/spiky/bob/balding`, `mustache/beard/mole/wrinkles/lashes/bigEyes`, `hat` (cap, straw, hardhat, scarf, flower, headband), `towel`, `bag`, `cane`, `belly`, tops `sando/barong/hoodie/uniform/jacket/vest`, and outfit `patch` (a generic word, never a brand), `skirt` and `lanyard`.
-  - `PRESETS` are examples of OUR cast (Tito Boyet, Tita Nora, Aling Cora, Tambay Jun, Bunso). Make new specs for each video; never recreate the reference's characters.
-  - Check new characters with `templates/ninong/preview/` (headless three.js renders: lineup, turnaround, expressions, walk, close-up, motion test) before putting them in a scene.
-  - Build them as **3D toon models, not flat cards**: a capsule torso with a clothing texture (soft gradient plus a specular sheen), an egg head with swappable 2D face layers, curved near-black tube limbs, mitten hands, oval feet, and an inverted-hull outline. They turn (front, 3/4, profile), cast shadows and take the scene light.
-  - Big egg/bean head ~40 % of the height (adults ~2.5 HH, kids ~2 HH), skin #dea977-#efbc76. Outline near-black brown #281f25, ~5 px at 720 wide.
-  - Solid black hair with a scalloped edge; stubble dots in front of the ears on men; buns, pigtails with bows, long hair with grey streaks.
-  - Eyes are small black ovals, big sparkly circles when excited, ^ arcs when happy, half-lids when smug. Thick expressive brows. Pink blush only on kids and women.
-  - Textured everyday clothes: striped polo, collar bow, belt with a square buckle, apron, jersey.
+  - Place changes: a whip pan, a push through a gate, door or window, or a 12 f crossfade. Keep the tropical background layers (blue sky, flat clouds, hills, palms, wires); the decor (parol, bunting, candles) follows the video's occasion.
+- **Characters & story-driven clothing (NEVER rely only on the reference's outfits; see NINONG_STYLE_BIBLE.md 2, 2b, 2c, 5b):**
+  - **Use `templates/ninong/character.ts`** (render-verified side-by-side against references in `references/ninong/ours/char_vs_reference.png`). `new Character(spec)` builds a 3D toon character from a `CharSpec` (wide bean head `w/h ~1.16`, pear-bell torso with vertical gloss highlight, matte custom toon shader `charToonMat`, curved comic hair shine streaks, bold uniform outline `#251b1e` with alpha-cutout hair mask, curved tube limbs, mitten hands, tapered flat L-feet `FOOT_GEO`, and soft ground contact shadow disc). Each frame, call `update({ t, yaw, headYaw, walk, talking, expr, mouth, gesture, laugh, sparkle, sweat })`.
+  - Wiring into the engine: place each by `root.position`, call `setLayer(NOINK)` so world ink never double-outlines them, and drive `talking` from `words.json`. `handWorld(side)` gives the hand position for props.
+  - **The story decides BOTH the cast AND their clothing.** Every script has a `## Cast` section (`- name | role, traits | age | m/f`). Always pass `{ seed: story.title, occasion: story.occasion, setting: story.shots.map(s => s.loc).join(" ") }` into `castFromStory(...)` in `templates/ninong/cast_ph.ts` (`engine.ts` does this automatically):
+    - **38 Filipino archetypes** (`ARCHETYPES`): tindera/tindero, driver, kapitan, kagawad, tanod, guro, estudyante, bata, teen, nanay, tatay, lola/lolo, marites, tambay, mangingisda, magsasaka, vendor, nurse/BHW, doktor, barbero, kusinero, guard, karpintero, OFW, rider, player, vlogger, tita/tito, kuya/ate, pulis, pari, opisina, musiko, kapitbahay.
+    - **18 clothing `Top` types** (`tee`, `polo`, `dress`, `apron`, `jersey`, `blouse`, `sando`, `barong`, `hoodie`, `uniform`, `jacket`, `vest`, `duster`, `school`, `scrubs`, `filipiniana`, `beach`, `raincoat`), **13 hairstyles** (+ `sidepart`, `ahoge`), **8 hats** (+ `sunhat`, `bonnet`), and accessories (`necktie`, `pleats`, `pocketPen`, `stethoscope`, `sash`, `lanyard`, `necklace`).
+    - **Automatic story-context wardrobe adaptation (`applyStoryWardrobe`)**: everyday outfits adapt to the story's setting & occasion (beachwear/sunhats at coastal resorts, bright raincoats/jackets in rainy/storm stories, hoodies/bonnets in cold mountain stories, Barong Tagalog/Filipiniana/sashes at weddings, graduations, or church, crisp school uniforms in classrooms, jerseys at barangay ligas) while preserving job uniforms and explicit script traits.
+    - Check the cast before shooting with `templates/ninong/preview/cast_preview.ts` (`mode=story`). Examples: `references/ninong/ours/cast_roles.png` (55 role variants), `cast_story_lechon.png`, `cast_story_bangka.png`.
+  - `PRESETS` are examples of OUR cast (Tito Boyet, Tita Nora, Aling Cora, Tambay Jun, Bunso). Always generate fresh casts and story-appropriate outfits per video; never recreate the reference's characters or copy their clothes.
 - **Character movement:**
   - Talking mouth changes every 2-3 f. Head bob and tilt on stressed words. Expressions switch instantly on a word.
   - A laugh tilts the head back 10-15° for 4-6 f. Blinks last 2-4 f, every 1.5-3 s.
   - Walks: a 5-10° forward lean, lifted knees, a bouncy bob, a small arm swing, filmed in 3/4 or profile with the camera tracking.
   - Big held gestures (arm up with a prop, hands on hips, arms out). Idle sway of 1-2 %; nobody freezes.
-  - Sparkles pop in (0 → 1.2 → 1 over 4 f) around happy faces; a sweat drop on embarrassment.
-- **Colour:**
-  - Luma median ~.58, p5 ~.13, saturation median ~.52.
-  - Noon sky stays deep blue to the horizon (#1e8de4 → #3fa0f3), with very little haze.
-  - Palette: mint #53aa8c, lilac #d4a6d2, yellow #f6d178, red roofs #b13a24, red gates #9d1011, sandy ground #f3cc74, cream tiles #fee2b3.
-  - Night: navy sky, parol and string lights with HDR bloom.
+  - Hand-drawn 4-point yellow sparkles with dark outline pop in (`0 → 1.2 → 1` over 4 f) around happy faces; a glossy blue sweat drop slides down on embarrassment.
+- **Colour & Light (`lights_ph.ts` + `WORLD_TUNE_PH`):**
+  - Verified against reference medians (`Y p50 ≈ 0.58–0.63`, `p05 ≈ 0.13–0.28`, `Sat50 ≈ 0.45–0.62`).
+  - Stylized pastel world lighting (`WORLD_LIGHT_U`) keeps shaded walls bright & saturated (like reference mint `#51a689`), never muddy grey, while casting crisp sun shadows.
+  - Noon sky stays deep blue to the horizon (`#1e8de4 → #42a2fc`); golden hour uses warm amber/peach tint (`#f4d2bc`); night uses deep navy (`#081b4b`) + HDR bloom parol/lights + warm practical `PointLight`s lighting the actors & foreground.
 - **World ink and texture:**
-  - Thinner ink than the cards (~2 px at 540 wide, #2a2420), on silhouettes and big creases only.
-  - Painted grunge on the textures: water stains, tile patterns, hollow-block seams.
+  - Whisper-thin world ink accent (`widthNear: 2.2 * px`, `widthFar: 1.1 * px`, `strength: 0.34`, `#2b2024`) on architectural silhouettes & creases only — never thick black outlines on palms, signs, banderitas, or characters (`NOINK`), so bold-inked characters pop cleanly.
+  - Crisp pastel textures in `paint_ph.ts` (`hollowBlock`, `plaster` with non-repeating dado, warm golden sand `dirt` + stepping slabs, `concrete`, `tiles`, `facadePH`, `signTex`, `courtFloor`, `sawali`, `adobeStone`, `waterTex`, `ricePaddy`, `chalkboardTex`).
 - **Camera: use `templates/ninong/camera_ph.ts`.** Write each shot as `camPlan(startFraming, [segments])`:
   - `{ hold: n }` creeps in by itself (0.1 %/f). `{ glide: framing }` is a constant-speed move with 4 f in and 3 f out ramps; the duration comes from the size of the move.
   - `{ whip: framing }` moves at 52 px/f, with a small roll that leans into the move. `{ snap: 35 }` is a snap zoom on the punch word. `{ follow: fn, dur }` tracks a walk. `{ fade: framing }` changes place with a 12 f crossfade.
   - Framings come from `frame.mcu / ms / two / wide / mark / insert / walkWith / through`, using actor marks and heights.
-  - Each frame, `plan.at(f)` returns `{ cam, from?, k? }`. While a fade runs, render `from` and `cam` and mix them with weight `k`. Cam has the same shape as the bridge's (pos, look, fov, roll), so it can stand in for `camAt`.
-  - **Run `checkCam(plan)` and fix every warning** (hard jumps, dead-still frames, 66 f without a move, glide too fast or zooming too hard, a weak whip or snap). A big push or pull, such as from an MCU back to a two-shot, should be two glides with a short hold between them.
-  - Verify a render with `python scripts/camera_motion.py out.mp4`. The test clip `references/ninong/ours/camera_test.mp4` measures inside the reference ranges: no cuts, 34 % still frames, median pan 0.20, p90 13, max 60 px/f, zoom p10 -2.0 / p90 +1.5 %/f, roll p90 0.23 °/f.
+  - Each frame, `plan.at(f)` returns `{ cam, from?, k? }`. While a fade runs, render `from` and `cam` and mix them with weight `k` (updating `WORLD_LIGHT_U` per world!). Cam has the same shape as the bridge's (`pos, look, fov, roll`).
+  - **Run `checkCam(plan)` and fix every warning** (hard jumps, dead-still frames, 66 f without a move, glide too fast or zooming too hard, a weak whip or snap).
+  - Verify a render with `python scripts/camera_motion.py out.mp4` (`references/ninong/ours/camera_test_frames.png`).
 - **Camera values** (measured with feature tracking, NINONG_STYLE_BIBLE.md 5; px at 1080 wide):
   - **No hard cuts.** Everything is continuous camera travel; place changes are 10-15 f crossfades or a fast truck past a foreground.
   - Holds always creep in at 0.05-0.25 %/f.
@@ -188,11 +178,10 @@ Measured from `references/ninong/` (details in `references/NINONG_STYLE_BIBLE.md
   - Shots: speaker MCU at a slight low angle, two-shot at waist height, full-frame flat UI inserts with a slow push, establishing wide ~2 m up.
   - DOF medium on MCUs, none on wides and inserts.
 - **Captions:**
-  - Copy `templates/ninong/Captions.tsx` and run `npm i @remotion/google-fonts`. Add `<Captions words={WORDS} />` as the last child of the root `<AbsoluteFill>` in Bridge.tsx (after the canvases and the flash), with `WORDS` imported from words.json.
-  - The values are measured against the reference stills and verified in Chromium: Inter Black at 110 % width, white, 4 px black outline, hard +3/+4 px shadow, baseline at 71.5 % (y 1373 at 1920), 1-2 words per card, hard swaps.
-  - Look check: render a still with a caption, then compare it side by side with `references/ninong/img/env1.jpg` (sbs_sheet.py).
-  - Never frame a face or a UI insert under the caption band (y ≈ 1300-1400 at 1920).
-- **Never copy the reference** cast (Jojo, Mareng Liza, the lola, the kids), its lines, or its props/jokes (Ninong ATM, GCash/QR). No real brand logos in the UI inserts.
+  - Copy `templates/ninong/Captions.tsx` and run `npm i @remotion/google-fonts`. Add `<Captions words={WORDS} />` as the last child of the root `<AbsoluteFill>`, with `WORDS` imported from `words.json`.
+  - Smooth round-join SVG `<text>` (`paintOrder="stroke fill"`, `strokeLinejoin="round"`, zero miter spikes): Inter Black at 110 % width, pure white, `5 px` black outline, hard `+3.5/+4.5 px` black drop shadow, baseline at 71.5 % (`y = 1373` at 1920), 1-2 words per card, hard swaps.
+  - Never frame a face or a UI insert under the caption band (`y ≈ 1300-1400` at 1920).
+- **Never copy the reference** cast (Jojo, Mareng Liza, the lola, the kids), its lines, its clothes, or its props/jokes (Ninong ATM, GCash/QR). No real brand logos in UI inserts.
 
 ## Final look values: bridge engine baseline (after 4 verifier rounds; all in `templates/bridge/`)
 Start every new short from `templates/bridge/` (copy to `src/videos/<name>/`): the look lives in these values, the
